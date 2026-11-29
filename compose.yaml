@@ -79,7 +79,7 @@ services:
   # 봇 서버와 synthesis 서비스를 거친 길을 본다. 개발용이라 데이터는 남기지 않는다.
   otel-lgtm:
     profiles: [app]
-    image: grafana/otel-lgtm:0.40.0
+    image: grafana/otel-lgtm:0.41.1
     ports:
       - "3000:3000"
     labels:
