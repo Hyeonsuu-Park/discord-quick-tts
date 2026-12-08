@@ -219,6 +219,28 @@ class ArchitectureTest {
                     .and(not(assignableTo(Throwable.class)))
                     .and(not(JavaClass.Predicates.ENUMS)));
 
+    /**
+     * application.support 는 같은 컨텍스트의 유스케이스 서비스들이 함께 쓰는 절차 조각(인가, 조회 묶음 등)이다 (ADR 0081).
+     * 서비스와 support 끼리만 쓰고, 어댑터나 다른 컨텍스트에서는 쓰지 않는다. 다른 컨텍스트는 컨텍스트 규칙이 따로 막는다.
+     */
+    @ArchTest
+    static final ArchRule applicationSupportIsUsedOnlyByServices = classes()
+            .that().resideInAPackage("..bot.*.application.support..")
+            .should().onlyHaveDependentClassesThat().resideInAnyPackage(
+                    "..bot.*.application.service..", "..bot.*.application.support..");
+
+    /** support 는 유스케이스가 아니다. 입력 포트를 구현하거나 부르지 않는다 (ADR 0081). */
+    @ArchTest
+    static final ArchRule applicationSupportIsNotAUseCase = noClasses()
+            .that().resideInAPackage("..bot.*.application.support..")
+            .should().dependOnClassesThat().resideInAPackage("..bot.*.application.port.in..");
+
+    /** 트랜잭션 경계는 유스케이스 서비스만 정한다. support 는 부르는 서비스의 트랜잭션 안에서 돈다 (ADR 0081). */
+    @ArchTest
+    static final ArchRule applicationSupportDoesNotOpenTransactions = noClasses()
+            .that().resideInAPackage("..bot.*.application.support..")
+            .should().dependOnClassesThat().resideInAPackage("org.springframework.transaction..");
+
     /** 서비스는 다른 서비스의 입력 포트를 부르지 않는다. 같이 쓰는 규칙은 도메인에 둔다 (ADR 0008). */
     @ArchTest
     static final ArchRule servicesDoNotUseOtherUseCases = fields()

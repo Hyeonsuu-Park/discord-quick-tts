@@ -10,7 +10,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import io.github.phs314.quicktts.bot.guild.application.exception.NotBotOwnerException;
 import io.github.phs314.quicktts.bot.guild.application.port.in.AddToAllowlistUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.GetAllowlistUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.RemoveFromAllowlistUseCase;
@@ -19,6 +18,7 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.command.RemoveFro
 import io.github.phs314.quicktts.bot.guild.application.port.in.dto.AllowedGuildDto;
 import io.github.phs314.quicktts.bot.guild.application.port.in.dto.GuildAllowlistDto;
 import io.github.phs314.quicktts.bot.guild.application.port.in.query.GetAllowlistQuery;
+import io.github.phs314.quicktts.bot.guild.domain.NotBotOwnerException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.time.Instant;

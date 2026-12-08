@@ -1,15 +1,13 @@
 package io.github.phs314.quicktts.bot.guild.application.service;
 
-import io.github.phs314.quicktts.bot.guild.application.exception.NotBotOwnerException;
 import io.github.phs314.quicktts.bot.guild.application.port.in.RemoveFromAllowlistUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.RemoveFromAllowlistCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.AllowedGuildPort;
-import io.github.phs314.quicktts.bot.guild.application.port.out.BotOwnerPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.GuildAllowlistEventPort;
+import io.github.phs314.quicktts.bot.guild.application.support.BotOwnerAuthorizer;
 import io.github.phs314.quicktts.bot.guild.domain.event.GuildRemovedFromAllowlist;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
-import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class RemoveFromAllowlistService implements RemoveFromAllowlistUseCase {
 
-    private final BotOwnerPort botOwnerPort;
+    private final BotOwnerAuthorizer botOwnerAuthorizer;
     private final AllowedGuildPort allowedGuildPort;
     private final GuildAllowlistEventPort guildAllowlistEventPort;
     private final AuditPort auditPort;
@@ -27,7 +25,7 @@ public class RemoveFromAllowlistService implements RemoveFromAllowlistUseCase {
     @Override
     @Transactional
     public boolean remove(RemoveFromAllowlistCommand command) {
-        requireOwner(command.requester());
+        botOwnerAuthorizer.authorize(command.requester(), "remove");
         boolean removed = allowedGuildPort.delete(command.guildId());
         if (removed) {
             guildAllowlistEventPort.publish(new GuildRemovedFromAllowlist(command.guildId()));
@@ -36,12 +34,5 @@ public class RemoveFromAllowlistService implements RemoveFromAllowlistUseCase {
                 .with("guild", command.guildId().value())
                 .with("changed", removed));
         return removed;
-    }
-
-    private void requireOwner(DiscordUserId requester) {
-        if (!botOwnerPort.owner().equals(requester)) {
-            auditPort.record(AuditEvent.denied("allowlist.denied").by(requester).with("operation", "remove"));
-            throw new NotBotOwnerException(requester);
-        }
     }
 }

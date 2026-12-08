@@ -111,17 +111,17 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │       ├── in/discord/         /연결 슬래시 명령
 │       └── out/persistence/    기기, 연결 코드 저장소 (JPA 엔티티 + 매퍼)
 ├── guild/
-│   ├── domain/                 AllowedGuild (허용한 디스코드 서버)
-│   │   ├── vo/                 GuildAllowlist (허용 목록으로 머물 곳 정하기)
+│   ├── domain/                 AllowedGuild (허용한 디스코드 서버), NotBotOwnerException
+│   │   ├── vo/                 GuildAllowlist (허용 목록으로 머물 곳 정하기), BotOwner (봇 주인만 허용 목록을 다룸)
 │   │   └── event/              GuildRemovedFromAllowlist (허용 목록에서 뺐다)
 │   ├── application/
-│   │   ├── exception/          NotBotOwnerException
 │   │   ├── port/in/            GetAllowlist, AddToAllowlist, RemoveFromAllowlist, LeaveNotAllowedGuild, SeedAllowlist, LeaveAllNotAllowedGuilds (...UseCase)
 │   │   ├── port/in/command/    AddToAllowlist, RemoveFromAllowlist, LeaveNotAllowedGuild (...Command)
 │   │   ├── port/in/query/      GetAllowlist (...Query)
 │   │   ├── port/in/dto/        AllowedGuildDto, GuildAllowlistDto
 │   │   ├── port/out/           AllowedGuildPort, JoinedGuildPort, BotOwnerPort, GuildAllowlistConfigPort, GuildAllowlistEventPort
-│   │   └── service/            입력 포트마다 하나
+│   │   ├── service/            입력 포트마다 하나
+│   │   └── support/            서비스들이 함께 쓰는 절차 조각: BotOwnerAuthorizer (봇 주인 인가, 거절 감사)
 │   └── adapter/
 │       ├── in/discord/         /허용목록 슬래시 명령, 초대·시작 때 확인
 │       ├── in/event/           허용 목록에서 빼면 커밋 뒤에 그 서버에서 나가기
@@ -163,6 +163,7 @@ apps/synthesis-service/src/main/java/io/github/phs314/quicktts/synthesis/
 - 컨텍스트끼리는 컨텍스트 지도(`ArchitectureTest.CONTEXT_MAP`)에 적힌 대로만, 상대의 공개 입구(`application.port.in`)로만 부릅니다. 부르는 자리는 서비스의 출력 포트를 구현한 `adapter/out/<상대>` 하나이고, 인바운드 어댑터와 서비스, 도메인은 다른 컨텍스트를 모릅니다. 다른 컨텍스트에 알리기만 하면 될 때는 보내는 쪽이 `...EventPort` 로 공개 이벤트(`application/port/in/event`)를 내고, 받는 쪽 `adapter/in/event` 리스너가 받아 자기 유스케이스를 부릅니다. 지금은 `speech` 가 `settings`(읽을 목소리)를 부릅니다. synthesis 서비스는 다른 서비스라서 `speech` 와 `settings` 의 `adapter/out/synthesis` 가 그 웹 API 약속(`libs/synthesis-contract`)으로만 부릅니다. 상대가 돌려주는 것은 `...Dto` 이고 받는 쪽 어댑터가 자기 값 객체로 바꿉니다. `identity`, `guild` 는 다른 컨텍스트와 서로 모르고, `shared` 는 어느 컨텍스트도 모릅니다 ([ADR 0026](docs/adr/0026-calls-between-contexts.md), [ADR 0040](docs/adr/0040-inbound-adapters-do-not-call-other-contexts.md)).
 - 인바운드 어댑터는 입력 포트로만 애플리케이션을 부르고, 애그리거트(`Device`, `Pairing`, `BotVoiceState`, `UserSettings`)를 직접 쓰지 않고 입력 포트가 돌려주는 `...Dto` 로만 봅니다 ([ADR 0010](docs/adr/0010-use-cases-return-dtos.md)).
 - 서비스는 다른 서비스의 입력 포트(`...UseCase`)를 쓰지 않고 출력 포트와 도메인만 씁니다 ([ADR 0008](docs/adr/0008-one-service-per-use-case.md)).
+- 유스케이스 여러 개가 함께 쓰는 절차(인가 등)는 `application/support` 에 둡니다. 서비스와 support 만 쓰고, 입력 포트가 아니며, 트랜잭션을 열지 않습니다. 업무 규칙이면 support 가 아니라 도메인에 둡니다 ([ADR 0081](docs/adr/0081-bot-owner-authorization.md)).
 - 설정 값은 그 값을 쓰는 어댑터 패키지에 두고(`GuildAllowlistProperties`, synthesis 서비스의 `TtsProperties`), 어댑터는 `config` 를 쓰지 않습니다. 기본값은 `application.yml` 에, 꼭 있어야 하는 값은 `@Validated` 와 제약으로 적습니다 ([ADR 0023](docs/adr/0023-properties-per-adapter.md)).
 
 다음은 이름과 자리에 관한 약속입니다. 빌드가 아니라 리뷰로 지킵니다 ([ADR 0032](docs/adr/0032-archunit-checks-dependencies-only.md)).

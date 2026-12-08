@@ -1,6 +1,7 @@
 package io.github.phs314.quicktts.bot.guild.adapter.out.discord;
 
 import io.github.phs314.quicktts.bot.guild.application.port.out.BotOwnerPort;
+import io.github.phs314.quicktts.bot.guild.domain.vo.BotOwner;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -17,16 +18,17 @@ import org.springframework.stereotype.Component;
 public class BotOwnerDiscordAdapter implements BotOwnerPort {
 
     private final ShardManager shardManager;
-    private DiscordUserId owner;
+    private BotOwner owner;
 
     @PostConstruct
     void load() {
         ApplicationInfo info = shardManager.retrieveApplicationInfo().complete();
-        owner = new DiscordUserId(info.getTeam() != null ? info.getTeam().getOwnerIdLong() : info.getOwner().getIdLong());
+        owner = new BotOwner(new DiscordUserId(
+                info.getTeam() != null ? info.getTeam().getOwnerIdLong() : info.getOwner().getIdLong()));
     }
 
     @Override
-    public DiscordUserId owner() {
+    public BotOwner owner() {
         return owner;
     }
 }

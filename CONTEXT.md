@@ -130,7 +130,7 @@ _Avoid_: 로그아웃, 기기 삭제
 
 ## guild (지원)
 
-**봇 주인** (`BotOwnerPort.owner`):
+**봇 주인** (`BotOwner`):
 Discord Developer Portal 에서 이 봇 앱을 만든 디스코드 사용자 (팀 소유면 팀 주인). 허용 목록을 바꿀 수 있는 유일한 사람입니다.
 _Avoid_: 관리자 (디스코드 서버 관리자와 헷갈림), 운영자
 

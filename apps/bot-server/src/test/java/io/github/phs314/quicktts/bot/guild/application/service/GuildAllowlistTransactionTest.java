@@ -13,12 +13,14 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.SeedAllowlistUseC
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.RemoveFromAllowlistCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
+import io.github.phs314.quicktts.bot.guild.application.support.BotOwnerAuthorizer;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.guild.domain.vo.BotOwner;
 import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
-import io.github.phs314.quicktts.bot.support.TestDatabase;
-import io.github.phs314.quicktts.bot.support.TestJpa;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
+import io.github.phs314.quicktts.bot.support.TestDatabase;
+import io.github.phs314.quicktts.bot.support.TestJpa;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -192,8 +194,9 @@ class GuildAllowlistTransactionTest {
         @Bean
         RemoveFromAllowlistService removeFromAllowlistService(
                 AllowedGuildPersistenceAdapter repository, ApplicationEventPublisher applicationEventPublisher) {
-            return new RemoveFromAllowlistService(() -> OWNER, repository,
-                    new GuildAllowlistEventAdapter(applicationEventPublisher), new FakeAuditPort());
+            FakeAuditPort audit = new FakeAuditPort();
+            return new RemoveFromAllowlistService(new BotOwnerAuthorizer(() -> new BotOwner(OWNER), audit), repository,
+                    new GuildAllowlistEventAdapter(applicationEventPublisher), audit);
         }
 
         @Bean

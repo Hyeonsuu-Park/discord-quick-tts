@@ -3,10 +3,12 @@ package io.github.phs314.quicktts.bot.guild.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.phs314.quicktts.bot.guild.application.exception.NotBotOwnerException;
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.AddToAllowlistCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuildPort;
+import io.github.phs314.quicktts.bot.guild.application.support.BotOwnerAuthorizer;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.guild.domain.NotBotOwnerException;
+import io.github.phs314.quicktts.bot.guild.domain.vo.BotOwner;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
@@ -26,7 +28,8 @@ class AddToAllowlistServiceTest {
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
     private final FakeAuditPort audit = new FakeAuditPort();
     private final AddToAllowlistService service =
-            new AddToAllowlistService(() -> OWNER, allowedGuilds, Clock.fixed(NOW, ZoneOffset.UTC), audit);
+            new AddToAllowlistService(new BotOwnerAuthorizer(() -> new BotOwner(OWNER), audit), allowedGuilds,
+                    Clock.fixed(NOW, ZoneOffset.UTC), audit);
 
     @Test
     void 봇_주인은_서버를_넣을_수_있고_이미_있으면_false() {

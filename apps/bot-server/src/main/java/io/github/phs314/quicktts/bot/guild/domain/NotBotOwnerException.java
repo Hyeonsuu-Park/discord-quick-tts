@@ -1,4 +1,4 @@
-package io.github.phs314.quicktts.bot.guild.application.exception;
+package io.github.phs314.quicktts.bot.guild.domain;
 
 import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
