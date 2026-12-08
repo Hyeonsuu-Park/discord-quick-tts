@@ -8,6 +8,7 @@ import io.github.phs314.quicktts.bot.shared.adapter.in.web.ClientVersionFilter;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.ClientVersionProperties;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.RateLimitFilter;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.RateLimitProperties;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -44,7 +45,8 @@ public class SecurityConfig {
             ManagementPortRequestMatcher managementPort,
             RateLimitProperties rateLimitProperties,
             ClientVersionProperties clientVersionProperties,
-            MeterRegistry meterRegistry) throws Exception {
+            MeterRegistry meterRegistry,
+            AuditPort auditPort) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -59,12 +61,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new DeviceTokenAuthenticationEntryPoint(handlerExceptionResolver)))
+                        .authenticationEntryPoint(new DeviceTokenAuthenticationEntryPoint(handlerExceptionResolver, auditPort)))
                 .addFilterBefore(new DeviceTokenAuthenticationFilter(authenticateDeviceUseCase),
                         UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new ClientVersionFilter(clientVersionProperties, meterRegistry),
                         DeviceTokenAuthenticationFilter.class)
-                .addFilterAfter(new RateLimitFilter(rateLimitProperties, handlerExceptionResolver),
+                .addFilterAfter(new RateLimitFilter(rateLimitProperties, handlerExceptionResolver, auditPort),
                         DeviceTokenAuthenticationFilter.class)
                 .build();
     }

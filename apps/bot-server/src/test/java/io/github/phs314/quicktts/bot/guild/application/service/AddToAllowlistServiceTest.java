@@ -7,6 +7,8 @@ import io.github.phs314.quicktts.bot.guild.application.exception.NotBotOwnerExce
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.AddToAllowlistCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuildPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.time.Clock;
@@ -22,8 +24,9 @@ class AddToAllowlistServiceTest {
     private static final GuildId FRIEND = new GuildId(2L);
 
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
+    private final FakeAuditPort audit = new FakeAuditPort();
     private final AddToAllowlistService service =
-            new AddToAllowlistService(() -> OWNER, allowedGuilds, Clock.fixed(NOW, ZoneOffset.UTC));
+            new AddToAllowlistService(() -> OWNER, allowedGuilds, Clock.fixed(NOW, ZoneOffset.UTC), audit);
 
     @Test
     void 봇_주인은_서버를_넣을_수_있고_이미_있으면_false() {
@@ -31,6 +34,9 @@ class AddToAllowlistServiceTest {
         assertThat(service.add(new AddToAllowlistCommand(OWNER, FRIEND))).isFalse();
 
         assertThat(allowedGuilds.findAll()).containsExactly(AllowedGuild.allow(FRIEND, NOW));
+        assertThat(audit.recorded()).containsExactly(
+                AuditEvent.success("allowlist.added").by(OWNER).with("guild", 2L).with("changed", true),
+                AuditEvent.success("allowlist.added").by(OWNER).with("guild", 2L).with("changed", false));
     }
 
     @Test
@@ -38,5 +44,7 @@ class AddToAllowlistServiceTest {
         assertThatThrownBy(() -> service.add(new AddToAllowlistCommand(SOMEONE, FRIEND)))
                 .isInstanceOf(NotBotOwnerException.class);
         assertThat(allowedGuilds.findAll()).isEmpty();
+        assertThat(audit.recorded()).containsExactly(
+                AuditEvent.denied("allowlist.denied").by(SOMEONE).with("operation", "add"));
     }
 }

@@ -9,6 +9,8 @@ import io.github.phs314.quicktts.bot.identity.application.port.out.FakeDevicePor
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceId;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceName;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceToken;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import java.time.Clock;
 import java.time.Instant;
@@ -24,7 +26,8 @@ class UnlinkDeviceServiceTest {
 
     private final FakeDevicePort devices = new FakeDevicePort();
     private final GetDevicesService getDevicesService = new GetDevicesService(devices);
-    private final UnlinkDeviceService service = new UnlinkDeviceService(devices);
+    private final FakeAuditPort audit = new FakeAuditPort();
+    private final UnlinkDeviceService service = new UnlinkDeviceService(devices, audit);
 
     @Test
     void 해제한_PC_의_토큰은_더_이상_인증되지_않는다() {
@@ -32,6 +35,8 @@ class UnlinkDeviceServiceTest {
         DeviceId id = getDevicesService.getDevices(new GetDevicesQuery(USER)).getFirst().id();
 
         assertThat(service.unlink(new UnlinkDeviceCommand(USER, id))).isTrue();
+        assertThat(audit.recorded()).containsExactly(
+                AuditEvent.success("device.unlinked").by(USER).with("device", id.value()).with("count", 1));
         AuthenticateDeviceQuery query = new AuthenticateDeviceQuery(token.value());
         assertThat(new AuthenticateDeviceService(devices, Clock.fixed(NOW, ZoneOffset.UTC)).authenticate(query)).isEmpty();
     }
@@ -42,6 +47,7 @@ class UnlinkDeviceServiceTest {
         DeviceId othersId = getDevicesService.getDevices(new GetDevicesQuery(OTHER)).getFirst().id();
 
         assertThat(service.unlink(new UnlinkDeviceCommand(USER, othersId))).isFalse();
+        assertThat(audit.recorded()).isEmpty();
         assertThat(getDevicesService.getDevices(new GetDevicesQuery(OTHER))).hasSize(1);
     }
 }

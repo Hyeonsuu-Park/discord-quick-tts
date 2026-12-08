@@ -1,11 +1,11 @@
 package io.github.phs314.quicktts.bot.identity.adapter.in.web;
 
-import org.springframework.http.HttpHeaders;
-import io.github.phs314.quicktts.bot.shared.adapter.in.web.ClientAddress;
-import io.github.phs314.quicktts.bot.shared.adapter.in.AuditLog;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -18,12 +18,15 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class DeviceTokenAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final HandlerExceptionResolver handlerExceptionResolver;
+    private final AuditPort auditPort;
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException authException) {
-        AuditLog.record("device-token.rejected", "path", request.getRequestURI(), "ip", ClientAddress.of(request),
-                "token-sent", request.getHeader(HttpHeaders.AUTHORIZATION) != null);
+        // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다. 보낸 곳 IP 는 감사 어댑터가 붙인다 (ADR 0080).
+        auditPort.record(AuditEvent.failure("device-token.rejected")
+                .with("path", request.getRequestURI())
+                .with("token-sent", request.getHeader(HttpHeaders.AUTHORIZATION) != null));
         handlerExceptionResolver.resolveException(request, response, null, new InvalidDeviceTokenException());
     }
 }

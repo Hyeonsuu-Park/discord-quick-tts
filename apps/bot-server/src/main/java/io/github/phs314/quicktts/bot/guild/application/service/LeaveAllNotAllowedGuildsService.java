@@ -6,6 +6,9 @@ import io.github.phs314.quicktts.bot.guild.application.port.out.GuildAllowlistCo
 import io.github.phs314.quicktts.bot.guild.application.port.out.JoinedGuildPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.guild.domain.vo.GuildAllowlist;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
+import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,7 @@ public class LeaveAllNotAllowedGuildsService implements LeaveAllNotAllowedGuilds
     private final AllowedGuildPort allowedGuildPort;
     private final JoinedGuildPort joinedGuildPort;
     private final GuildAllowlistConfigPort guildAllowlistConfigPort;
+    private final AuditPort auditPort;
 
     @Override
     public void leaveAllNotAllowed() {
@@ -24,7 +28,11 @@ public class LeaveAllNotAllowedGuildsService implements LeaveAllNotAllowedGuilds
         if (allowlist.needsSeeding()) {
             return;
         }
-        allowlist.notAllowed(joinedGuildPort.joinedGuilds()).forEach(joinedGuildPort::leaveWithNotice);
+        for (GuildId guildId : allowlist.notAllowed(joinedGuildPort.joinedGuilds())) {
+            if (joinedGuildPort.leaveWithNotice(guildId)) {
+                auditPort.record(AuditEvent.success("guild.left").with("guild", guildId.value()).with("reason", "not-allowed"));
+            }
+        }
     }
 
     private GuildAllowlist currentAllowlist() {

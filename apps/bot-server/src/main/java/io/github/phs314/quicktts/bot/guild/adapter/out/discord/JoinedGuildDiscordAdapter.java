@@ -1,6 +1,5 @@
 package io.github.phs314.quicktts.bot.guild.adapter.out.discord;
 
-import io.github.phs314.quicktts.bot.shared.adapter.in.AuditLog;
 import io.github.phs314.quicktts.bot.guild.application.port.out.JoinedGuildPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.util.List;
@@ -25,20 +24,20 @@ public class JoinedGuildDiscordAdapter implements JoinedGuildPort {
     }
 
     @Override
-    public void leaveWithNotice(GuildId guildId) {
+    public boolean leaveWithNotice(GuildId guildId) {
         Guild guild = shardManager.getGuildById(guildId.value());
         if (guild == null) {
-            return;
+            return false;
         }
-        AuditLog.record("guild.left", "guild", guild.getId(), "guild-name", guild.getName(), "reason", "not-allowed");
         GuildMessageChannel channel = noticeChannel(guild);
         if (channel == null) {
             guild.leave().queue();
-            return;
+            return true;
         }
         // 안내가 실패해도 나가는 건 해야 하므로 성공, 실패 모두 나간다.
         channel.sendMessage(notice(guild))
                 .queue(sent -> guild.leave().queue(), error -> guild.leave().queue());
+        return true;
     }
 
     /** 시스템 메시지 채널, 없으면 기본 채널. 봇이 글을 쓸 수 없으면 null. */

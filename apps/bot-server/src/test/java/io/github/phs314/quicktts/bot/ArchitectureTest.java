@@ -3,6 +3,7 @@ package io.github.phs314.quicktts.bot;
 import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
@@ -19,6 +20,8 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import java.util.Map;
 import java.util.Set;
 
@@ -182,12 +185,22 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage(
                     "..bot.speech..", "..bot.settings..", "..bot.identity..", "..bot.guild..");
 
-    /** 인바운드 어댑터는 입력 포트로만 애플리케이션을 부른다. 서비스 구현이나 출력 포트를 직접 쓰지 않는다. */
+    /**
+     * 인바운드 어댑터는 입력 포트로만 애플리케이션을 부른다. 서비스 구현이나 출력 포트를 직접 쓰지 않는다.
+     * 감사 포트만 예외다. 인증 실패와 사용량 제한처럼 유스케이스에 닿기 전에 막힌 보안 사건은 웹 필터가 남긴다 (ADR 0080).
+     */
     @ArchTest
     static final ArchRule inboundAdaptersUseOnlyInputPorts = noClasses()
             .that().resideInAPackage("..bot.*.adapter.in..")
-            .should().dependOnClassesThat().resideInAnyPackage(
-                    "..bot.*.application.service..", "..bot.*.application.port.out..");
+            .should().dependOnClassesThat(resideInAnyPackage(
+                            "..bot.*.application.service..", "..bot.*.application.port.out..")
+                    .and(not(belongToAnyOf(AuditPort.class, AuditEvent.class))));
+
+    /** 출력 어댑터는 입력 어댑터를 쓰지 않는다. 어댑터끼리 함께 쓰는 것은 shared 의 포트나 shared.adapter 에 둔다. */
+    @ArchTest
+    static final ArchRule outboundAdaptersDoNotUseInboundAdapters = noClasses()
+            .that().resideInAPackage("..bot.*.adapter.out..")
+            .should().dependOnClassesThat().resideInAPackage("..bot.*.adapter.in..");
 
     /** 설정 값은 그 값을 쓰는 어댑터 패키지에 두고, 어댑터는 config 의 설정이나 빈을 쓰지 않는다 (ADR 0023). */
     @ArchTest

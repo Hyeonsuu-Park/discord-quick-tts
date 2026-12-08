@@ -86,7 +86,7 @@ class JoinedGuildDiscordAdapterTest {
         when(guild.getSystemChannel()).thenReturn(null);
         when(guild.getDefaultChannel()).thenReturn(null);
 
-        joinedGuild.leaveWithNotice(GUILD_ID);
+        assertThat(joinedGuild.leaveWithNotice(GUILD_ID)).isTrue();
 
         verify(guild.leave()).queue();
     }
@@ -95,7 +95,7 @@ class JoinedGuildDiscordAdapterTest {
     void 이미_나간_서버면_아무것도_하지_않는다() {
         when(shardManager.getGuildById(GUILD_ID.value())).thenReturn(null);
 
-        joinedGuild.leaveWithNotice(GUILD_ID);
+        assertThat(joinedGuild.leaveWithNotice(GUILD_ID)).isFalse();
 
         verify(guild, never()).leave();
     }

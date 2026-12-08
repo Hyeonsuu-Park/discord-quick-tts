@@ -18,6 +18,7 @@ import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.bot.config.SecurityConfig;
 import io.github.phs314.quicktts.bot.identity.application.port.in.AuthenticateDeviceUseCase;
 import io.github.phs314.quicktts.bot.identity.application.port.in.query.AuthenticateDeviceQuery;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.github.phs314.quicktts.bot.speech.application.exception.AuthorNotInVoiceChannelException;
 import io.github.phs314.quicktts.bot.speech.application.exception.BotCannotJoinVoiceChannelException;
 import io.github.phs314.quicktts.bot.speech.application.exception.VoiceChannelInUseException;
@@ -59,6 +60,10 @@ class QuickChatControllerTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    /** 보안 설정의 인증 실패, 사용량 제한 감사 기록이 쓴다. */
+    @MockitoBean
+    AuditPort auditPort;
 
     @Autowired
     SimpleMeterRegistry meterRegistry;

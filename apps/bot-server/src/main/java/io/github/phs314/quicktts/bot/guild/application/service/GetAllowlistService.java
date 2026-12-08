@@ -8,6 +8,8 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.query.GetAllowlis
 import io.github.phs314.quicktts.bot.guild.application.port.out.AllowedGuildPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.BotOwnerPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.GuildAllowlistConfigPort;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ public class GetAllowlistService implements GetAllowlistUseCase {
     private final BotOwnerPort botOwnerPort;
     private final AllowedGuildPort allowedGuildPort;
     private final GuildAllowlistConfigPort guildAllowlistConfigPort;
+    private final AuditPort auditPort;
 
     @Override
     public GuildAllowlistDto getAllowlist(GetAllowlistQuery query) {
@@ -29,6 +32,7 @@ public class GetAllowlistService implements GetAllowlistUseCase {
 
     private void requireOwner(DiscordUserId requester) {
         if (!botOwnerPort.owner().equals(requester)) {
+            auditPort.record(AuditEvent.denied("allowlist.denied").by(requester).with("operation", "list"));
             throw new NotBotOwnerException(requester);
         }
     }

@@ -6,6 +6,7 @@ import io.github.phs314.quicktts.bot.identity.application.port.in.command.Unlink
 import io.github.phs314.quicktts.bot.identity.application.port.in.query.GetDevicesQuery;
 import io.github.phs314.quicktts.bot.identity.application.port.out.FakeDevicePort;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceName;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ class UnlinkAllDevicesServiceTest {
 
     private final FakeDevicePort devices = new FakeDevicePort();
     private final GetDevicesService getDevicesService = new GetDevicesService(devices);
-    private final UnlinkAllDevicesService service = new UnlinkAllDevicesService(devices);
+    private final FakeAuditPort audit = new FakeAuditPort();
+    private final UnlinkAllDevicesService service = new UnlinkAllDevicesService(devices, audit);
 
     @Test
     void 모두_해제하면_내_PC_만_전부_끊긴다() {

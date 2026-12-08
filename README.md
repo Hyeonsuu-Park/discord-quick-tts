@@ -132,7 +132,8 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 ├── shared/                     공유 커널
 │   ├── domain/                 예외 공통 부모 BusinessException, ErrorKind, InvalidDomainValueException
 │   │   └── vo/                 DiscordUserId, GuildId, VoiceId
-│   └── adapter/                웹·디스코드 공통 예외 처리, 슬래시 명령 묶음
+│   ├── application/port/out/   AuditPort, AuditEvent (모든 컨텍스트가 함께 쓰는 감사 기록 포트)
+│   └── adapter/                웹·디스코드 공통 예외 처리, 슬래시 명령 묶음, 보낸 곳 IP 를 MDC 에 싣는 필터, 감사 로그 어댑터(out/audit)
 └── config/                     디스코드 토큰, ShardManager(디스코드 연결), 시계, 디스코드 리스너와 슬래시 명령 등록, 웹 보안 규칙, API 문서(OpenAPI) 머리말, 디스코드 연결 상태 확인, synthesis 서비스 HTTP 클라이언트
 
 ```

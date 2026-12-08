@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.api.QuickTtsApi;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import java.util.ArrayList;
@@ -30,7 +32,8 @@ class RateLimitFilterTest {
         resolved.add(e);
         return new ModelAndView();
     };
-    private final RateLimitFilter filter = new RateLimitFilter(new RateLimitProperties(3, 2), resolver);
+    private final FakeAuditPort audit = new FakeAuditPort();
+    private final RateLimitFilter filter = new RateLimitFilter(new RateLimitProperties(3, 2), resolver, audit);
 
     @AfterEach
     void tearDown() {
@@ -50,6 +53,9 @@ class RateLimitFilterTest {
         assertThat(resolved).singleElement()
                 .isInstanceOfSatisfying(BusinessException.class, e -> assertThat(e.code()).isEqualTo(ApiErrorCode.TOO_MANY_REQUESTS));
         assertThat(Long.parseLong(response.getHeader(HttpHeaders.RETRY_AFTER))).isBetween(1L, 60L);
+        assertThat(audit.recorded()).containsExactly(AuditEvent.denied("request.rate-limited").by(new DiscordUserId(1L))
+                .with("key", "user:1")
+                .with("path", QuickTtsApi.QUICK_CHAT_PATH));
     }
 
     @Test

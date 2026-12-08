@@ -12,6 +12,7 @@ import io.github.phs314.quicktts.bot.config.SecurityConfig;
 import io.github.phs314.quicktts.bot.identity.application.port.in.AuthenticateDeviceUseCase;
 import io.github.phs314.quicktts.bot.identity.application.port.in.RegisterDeviceUseCase;
 import io.github.phs314.quicktts.bot.identity.domain.InvalidPairingCodeException;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,10 @@ class DeviceControllerTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    /** 보안 설정의 인증 실패, 사용량 제한 감사 기록이 쓴다. */
+    @MockitoBean
+    AuditPort auditPort;
 
     @MockitoBean
     RegisterDeviceUseCase registerDevice;

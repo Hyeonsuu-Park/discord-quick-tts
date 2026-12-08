@@ -124,25 +124,27 @@ $prod ps
 
 ## 누가 무엇을 했는지 보기
 
-봇 서버는 보안에 관련된 행동을 `audit event=` 로 시작하는 한 줄로 남깁니다([ADR 0075](adr/0075-audit-log.md)). 비밀(기기 토큰, 연결 코드)은 남기지 않습니다.
+봇 서버는 보안에 관련된 행동을 `audit event=` 로 시작하는 한 줄로 남깁니다([ADR 0075](adr/0075-audit-log.md), [ADR 0080](adr/0080-audit-in-use-cases.md)). 비밀(기기 토큰, 연결 코드)은 남기지 않습니다.
+모든 줄에 결과 `outcome`(success, denied, failure)과 행위자 `actor`(디스코드 사용자 ID, 봇 서버가 스스로 했으면 `system`, 모르면 `anonymous`)가 있고, 웹 요청이면 끝에 `ip` 가 붙습니다.
 
 ```bash
 $prod logs bot-server | grep "audit event="
 $prod logs bot-server | grep "audit event=device"            # 기기 연결·해제만
 $prod logs bot-server | grep "audit event=.* actor=123456789"  # 한 사람이 한 일
+$prod logs bot-server | grep "audit event=.* outcome=denied"   # 막힌 일만
 ```
 
-| 사건 | 남기는 때 | 키 |
-| --- | --- | --- |
-| `pairing-code.issued` | `/연결` 로 연결 코드를 받음 | `actor` |
-| `device.registered` | 데스크톱 앱이 연결 코드로 기기를 등록함 | `device-name`, `token-hash`(저장된 해시 앞 12자), `ip` |
-| `device.registration-rejected` | 틀리거나 만료된 연결 코드 | `reason`, `ip` |
-| `device.unlinked` | `/연결해제` | `actor`, `device`, `count` |
-| `device-token.rejected` | 없거나 틀린 기기 토큰으로 API 를 부름 | `path`, `ip`, `token-sent` |
-| `request.rate-limited` | 사용량 제한에 걸림(같은 키는 1분에 한 줄) | `key`, `path`, `ip` |
-| `allowlist.added`, `allowlist.removed` | `/허용목록 추가·삭제` | `actor`, `guild`, `changed` |
-| `allowlist.denied` | 봇 주인이 아닌 사람이 `/허용목록` 을 씀 | `actor`, `subcommand` |
-| `guild.left` | 허용 목록에 없는 서버에서 나감 | `guild`, `guild-name`, `reason` |
+| 사건 | 남기는 때 | `outcome` | 키 (`actor` 말고) |
+| --- | --- | --- | --- |
+| `pairing-code.issued` | `/연결` 로 연결 코드를 받음 | success | |
+| `device.registered` | 데스크톱 앱이 연결 코드로 기기를 등록함 | success | `device`(기기 ID, DB 의 `device.id`), `device-name`, `ip` |
+| `device.registration-rejected` | 없거나 만료된 연결 코드 | failure | `reason`, `ip` |
+| `device.unlinked` | `/연결해제` | success | `device`(모두 해제면 `*`), `count` |
+| `device-token.rejected` | 없거나 틀린 기기 토큰으로 API 를 부름 | failure | `path`, `token-sent`, `ip` |
+| `request.rate-limited` | 사용량 제한에 걸림(같은 키는 1분에 한 줄) | denied | `key`, `path`, `ip` |
+| `allowlist.added`, `allowlist.removed` | `/허용목록 추가·삭제` | success | `guild`, `changed` |
+| `allowlist.denied` | 봇 주인이 아닌 사람이 `/허용목록` 을 씀 | denied | `operation`(add, remove, list) |
+| `guild.left` | 허용 목록에 없는 서버에서 나감 | success | `guild`, `reason` |
 
 오래 안 쓴 기기는 DB 의 `last_used_at`(한 시간 단위, [ADR 0078](adr/0078-device-last-used-at.md))으로 찾습니다. 사용자는 `/연결해제` 메뉴에서 같은 날짜를 봅니다.
 

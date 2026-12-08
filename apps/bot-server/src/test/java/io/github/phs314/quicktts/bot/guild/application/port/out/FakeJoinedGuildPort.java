@@ -30,9 +30,11 @@ public class FakeJoinedGuildPort implements JoinedGuildPort {
     }
 
     @Override
-    public void leaveWithNotice(GuildId guildId) {
+    public boolean leaveWithNotice(GuildId guildId) {
         if (joined.remove(guildId)) {
             left.add(guildId);
+            return true;
         }
+        return false;
     }
 }

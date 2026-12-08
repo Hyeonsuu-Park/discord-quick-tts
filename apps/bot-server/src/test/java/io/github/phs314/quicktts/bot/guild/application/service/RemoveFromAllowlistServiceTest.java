@@ -9,6 +9,7 @@ import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuild
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistEventPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.guild.domain.event.GuildRemovedFromAllowlist;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.time.Instant;
@@ -24,7 +25,8 @@ class RemoveFromAllowlistServiceTest {
 
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
     private final FakeGuildAllowlistEventPort events = new FakeGuildAllowlistEventPort();
-    private final RemoveFromAllowlistService service = new RemoveFromAllowlistService(() -> OWNER, allowedGuilds, events);
+    private final FakeAuditPort audit = new FakeAuditPort();
+    private final RemoveFromAllowlistService service = new RemoveFromAllowlistService(() -> OWNER, allowedGuilds, events, audit);
 
     /** 봇이 그 서버에서 나가는 일은 커밋 뒤에 이벤트를 받는 GuildRemovedFromAllowlistListener 가 한다. */
     @Test

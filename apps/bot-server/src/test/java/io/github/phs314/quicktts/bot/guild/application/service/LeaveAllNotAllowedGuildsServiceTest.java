@@ -6,6 +6,7 @@ import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuild
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,9 @@ class LeaveAllNotAllowedGuildsServiceTest {
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
     private final FakeJoinedGuildPort joinedGuilds = new FakeJoinedGuildPort(MINE, STRANGER);
     private final FakeGuildAllowlistConfigPort setting = new FakeGuildAllowlistConfigPort();
+    private final FakeAuditPort audit = new FakeAuditPort();
     private final LeaveAllNotAllowedGuildsService service =
-            new LeaveAllNotAllowedGuildsService(allowedGuilds, joinedGuilds, setting);
+            new LeaveAllNotAllowedGuildsService(allowedGuilds, joinedGuilds, setting, audit);
 
     @Test
     void 켜질_때_꺼져_있는_동안_초대된_서버에서_나간다() {

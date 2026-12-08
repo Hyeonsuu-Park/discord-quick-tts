@@ -14,6 +14,7 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.command.RemoveFro
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.support.TestDatabase;
 import io.github.phs314.quicktts.bot.support.TestJpa;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
@@ -124,10 +125,10 @@ class GuildAllowlistTransactionTest {
         }
 
         @Override
-        public void leaveWithNotice(GuildId guildId) {
+        public boolean leaveWithNotice(GuildId guildId) {
             leftInTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
             stillAllowedForOthers.add(isAllowedSeenFromNewConnection(guildId));
-            super.leaveWithNotice(guildId);
+            return super.leaveWithNotice(guildId);
         }
 
         private boolean isAllowedSeenFromNewConnection(GuildId guildId) {
@@ -177,20 +178,22 @@ class GuildAllowlistTransactionTest {
         @Bean
         LeaveAllNotAllowedGuildsService leaveAllNotAllowedGuildsService(
                 AllowedGuildPersistenceAdapter repository, TransactionRecordingJoinedGuildPort joinedGuildPort) {
-            return new LeaveAllNotAllowedGuildsService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort());
+            return new LeaveAllNotAllowedGuildsService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort(),
+                    new FakeAuditPort());
         }
 
         @Bean
         LeaveNotAllowedGuildService leaveNotAllowedGuildService(
                 AllowedGuildPersistenceAdapter repository, TransactionRecordingJoinedGuildPort joinedGuildPort) {
-            return new LeaveNotAllowedGuildService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort());
+            return new LeaveNotAllowedGuildService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort(),
+                    new FakeAuditPort());
         }
 
         @Bean
         RemoveFromAllowlistService removeFromAllowlistService(
                 AllowedGuildPersistenceAdapter repository, ApplicationEventPublisher applicationEventPublisher) {
             return new RemoveFromAllowlistService(() -> OWNER, repository,
-                    new GuildAllowlistEventAdapter(applicationEventPublisher));
+                    new GuildAllowlistEventAdapter(applicationEventPublisher), new FakeAuditPort());
         }
 
         @Bean

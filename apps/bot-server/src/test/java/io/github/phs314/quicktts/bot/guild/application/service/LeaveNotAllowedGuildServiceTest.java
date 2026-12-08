@@ -7,6 +7,8 @@ import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuild
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -21,8 +23,9 @@ class LeaveNotAllowedGuildServiceTest {
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
     private final FakeJoinedGuildPort joinedGuilds = new FakeJoinedGuildPort(MINE, STRANGER);
     private final FakeGuildAllowlistConfigPort setting = new FakeGuildAllowlistConfigPort();
+    private final FakeAuditPort audit = new FakeAuditPort();
     private final LeaveNotAllowedGuildService service =
-            new LeaveNotAllowedGuildService(allowedGuilds, joinedGuilds, setting);
+            new LeaveNotAllowedGuildService(allowedGuilds, joinedGuilds, setting, audit);
 
     @Test
     void 허용_목록에_없는_서버에_초대되면_나간다() {
@@ -31,6 +34,18 @@ class LeaveNotAllowedGuildServiceTest {
         service.leaveIfNotAllowed(new LeaveNotAllowedGuildCommand(STRANGER));
 
         assertThat(joinedGuilds.left()).containsExactly(STRANGER);
+        assertThat(audit.recorded()).containsExactly(
+                AuditEvent.success("guild.left").with("guild", 3L).with("reason", "not-allowed"));
+    }
+
+    @Test
+    void 봇이_이미_없는_서버면_나갔다고_남기지_않는다() {
+        allowedGuilds.saveIfAbsent(AllowedGuild.allow(MINE, NOW));
+
+        service.leaveIfNotAllowed(new LeaveNotAllowedGuildCommand(FRIEND));
+
+        assertThat(joinedGuilds.left()).isEmpty();
+        assertThat(audit.recorded()).isEmpty();
     }
 
     @Test

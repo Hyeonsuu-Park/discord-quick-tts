@@ -5,7 +5,8 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
 import io.github.phs314.quicktts.api.QuickTtsApi;
-import io.github.phs314.quicktts.bot.shared.adapter.in.AuditLog;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
+import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -44,6 +45,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private final RateLimitProperties properties;
     private final HandlerExceptionResolver handlerExceptionResolver;
+    private final AuditPort auditPort;
     private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
             .expireAfterAccess(IDLE_BUCKET_EXPIRY)
             .maximumSize(MAX_BUCKETS)
@@ -54,9 +56,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
             .maximumSize(MAX_BUCKETS)
             .build();
 
-    public RateLimitFilter(RateLimitProperties properties, HandlerExceptionResolver handlerExceptionResolver) {
+    public RateLimitFilter(RateLimitProperties properties, HandlerExceptionResolver handlerExceptionResolver,
+            AuditPort auditPort) {
         this.properties = properties;
         this.handlerExceptionResolver = handlerExceptionResolver;
+        this.auditPort = auditPort;
     }
 
     @Override
@@ -67,8 +71,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
             ConsumptionProbe probe = buckets.get(key.get(), this::newBucket).tryConsumeAndReturnRemaining(1);
             if (!probe.isConsumed()) {
                 if (recentlyAudited.asMap().putIfAbsent(key.get(), Boolean.TRUE) == null) {
-                    AuditLog.record("request.rate-limited", "key", key.get(), "path", request.getRequestURI(),
-                            "ip", ClientAddress.of(request));
+                    // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다. 보낸 곳 IP 는 감사 어댑터가 붙인다 (ADR 0080).
+                    AuditEvent denied = AuditEvent.denied("request.rate-limited");
+                    auditPort.record(signedInUser().map(denied::by).orElse(denied)
+                            .with("key", key.get())
+                            .with("path", request.getRequestURI()));
                 }
                 long retryAfterSeconds = Math.max(1, TimeUnit.NANOSECONDS.toSeconds(probe.getNanosToWaitForRefill()) + 1);
                 response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
