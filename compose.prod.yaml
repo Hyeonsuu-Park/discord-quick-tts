@@ -117,7 +117,7 @@ services:
   # 알림 (ADR 0074). Prometheus 가 두 서비스의 지표를 긁고 deploy/monitoring/alerts.yml 규칙이 맞으면
   # Alertmanager 가 디스코드 채널 웹훅으로 보낸다. 지표 화면은 이 PC 에서만 http://localhost:9090 .
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.16.0
     profiles: [app]
     restart: unless-stopped
     logging: *logging
