@@ -133,7 +133,7 @@ services:
       - "127.0.0.1:9090:9090"
 
   alertmanager:
-    image: prom/alertmanager:v0.28.1
+    image: prom/alertmanager:v0.35.1
     profiles: [app]
     restart: unless-stopped
     logging: *logging
