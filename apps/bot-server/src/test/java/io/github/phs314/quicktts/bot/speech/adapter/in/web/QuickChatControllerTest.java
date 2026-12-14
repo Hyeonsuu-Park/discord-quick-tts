@@ -17,8 +17,13 @@ import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.bot.config.SecurityConfig;
 import io.github.phs314.quicktts.bot.identity.application.port.in.AuthenticateDeviceUseCase;
+import io.github.phs314.quicktts.bot.identity.application.port.in.MarkDeviceUsedUseCase;
+import io.github.phs314.quicktts.bot.identity.application.port.in.dto.AuthenticatedDeviceDto;
 import io.github.phs314.quicktts.bot.identity.application.port.in.query.AuthenticateDeviceQuery;
+import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceId;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
+import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
+import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.github.phs314.quicktts.bot.speech.application.exception.AuthorNotInVoiceChannelException;
 import io.github.phs314.quicktts.bot.speech.application.exception.BotCannotJoinVoiceChannelException;
 import io.github.phs314.quicktts.bot.speech.application.exception.VoiceChannelInUseException;
@@ -29,8 +34,6 @@ import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannel
 import io.github.phs314.quicktts.bot.speech.application.port.in.query.FindCurrentUserVoiceChannelQuery;
 import io.github.phs314.quicktts.bot.speech.domain.vo.ChannelId;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
-import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
-import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,9 +80,13 @@ class QuickChatControllerTest {
     @MockitoBean
     AuthenticateDeviceUseCase authenticateDevice;
 
+    @MockitoBean
+    MarkDeviceUsedUseCase markDeviceUsed;
+
     @BeforeEach
     void speakerOwnsToken() {
-        given(authenticateDevice.authenticate(new AuthenticateDeviceQuery(TOKEN))).willReturn(Optional.of(AUTHOR));
+        given(authenticateDevice.authenticate(new AuthenticateDeviceQuery(TOKEN)))
+                .willReturn(Optional.of(new AuthenticatedDeviceDto(new DeviceId("device-1"), AUTHOR, false)));
     }
 
     /** 테스트끼리 스프링 컨텍스트를 같이 쓰므로 지표도 테스트마다 비운다. */

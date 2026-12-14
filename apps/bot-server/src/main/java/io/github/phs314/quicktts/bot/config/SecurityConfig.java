@@ -4,6 +4,7 @@ import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.bot.identity.adapter.in.web.DeviceTokenAuthenticationEntryPoint;
 import io.github.phs314.quicktts.bot.identity.adapter.in.web.DeviceTokenAuthenticationFilter;
 import io.github.phs314.quicktts.bot.identity.application.port.in.AuthenticateDeviceUseCase;
+import io.github.phs314.quicktts.bot.identity.application.port.in.MarkDeviceUsedUseCase;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.ClientVersionFilter;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.ClientVersionProperties;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.RateLimitFilter;
@@ -41,6 +42,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
             AuthenticateDeviceUseCase authenticateDeviceUseCase,
+            MarkDeviceUsedUseCase markDeviceUsedUseCase,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver handlerExceptionResolver,
             ManagementPortRequestMatcher managementPort,
             RateLimitProperties rateLimitProperties,
@@ -62,7 +64,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(new DeviceTokenAuthenticationEntryPoint(handlerExceptionResolver, auditPort)))
-                .addFilterBefore(new DeviceTokenAuthenticationFilter(authenticateDeviceUseCase),
+                .addFilterBefore(new DeviceTokenAuthenticationFilter(authenticateDeviceUseCase, markDeviceUsedUseCase),
                         UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new ClientVersionFilter(clientVersionProperties, meterRegistry),
                         DeviceTokenAuthenticationFilter.class)

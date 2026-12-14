@@ -100,10 +100,10 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │   ├── domain/                 Pairing, Device (엔티티), InvalidPairingCodeException
 │   │   └── vo/                 PairingCode, DeviceToken, DeviceId, DeviceName (값 객체)
 │   ├── application/
-│   │   ├── port/in/            IssuePairingCode, RegisterDevice, AuthenticateDevice, GetDevices, UnlinkDevice, UnlinkAllDevices (...UseCase, port/in 전체가 공개 입구)
-│   │   ├── port/in/command/    IssuePairingCode, RegisterDevice, UnlinkDevice, UnlinkAllDevices (...Command)
+│   │   ├── port/in/            IssuePairingCode, RegisterDevice, AuthenticateDevice, MarkDeviceUsed, GetDevices, UnlinkDevice, UnlinkAllDevices (...UseCase, port/in 전체가 공개 입구)
+│   │   ├── port/in/command/    IssuePairingCode, RegisterDevice, MarkDeviceUsed, UnlinkDevice, UnlinkAllDevices (...Command)
 │   │   ├── port/in/query/      AuthenticateDevice, GetDevices (...Query)
-│   │   ├── port/in/dto/        DeviceDto, IssuedPairingCodeDto
+│   │   ├── port/in/dto/        DeviceDto, IssuedPairingCodeDto, AuthenticatedDeviceDto
 │   │   ├── port/out/           PairingPort, DevicePort
 │   │   └── service/            입력 포트마다 하나 (RegisterDeviceService 등)
 │   └── adapter/

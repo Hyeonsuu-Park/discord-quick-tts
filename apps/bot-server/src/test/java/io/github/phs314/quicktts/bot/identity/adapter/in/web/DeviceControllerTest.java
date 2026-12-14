@@ -10,6 +10,7 @@ import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.bot.config.SecurityConfig;
 import io.github.phs314.quicktts.bot.identity.application.port.in.AuthenticateDeviceUseCase;
+import io.github.phs314.quicktts.bot.identity.application.port.in.MarkDeviceUsedUseCase;
 import io.github.phs314.quicktts.bot.identity.application.port.in.RegisterDeviceUseCase;
 import io.github.phs314.quicktts.bot.identity.domain.InvalidPairingCodeException;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
@@ -43,6 +44,9 @@ class DeviceControllerTest {
     /** 보안 설정의 기기 토큰 인증 필터가 쓴다. 이 테스트의 요청은 토큰을 싣지 않는다. */
     @MockitoBean
     AuthenticateDeviceUseCase authenticateDevice;
+
+    @MockitoBean
+    MarkDeviceUsedUseCase markDeviceUsed;
 
     @Test
     void 없거나_만료된_연결_코드면_400_과_invalid_pairing_code() throws Exception {
