@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.phs314.quicktts.bot.guild.adapter.out.persistence.AllowedGuildPersistenceAdapter;
+import io.github.phs314.quicktts.bot.guild.adapter.out.persistence.AllowlistSeedPersistenceAdapter;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.identity.adapter.out.persistence.DevicePersistenceAdapter;
 import io.github.phs314.quicktts.bot.identity.adapter.out.persistence.PairingPersistenceAdapter;
@@ -14,11 +15,11 @@ import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceName;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceTokenHash;
 import io.github.phs314.quicktts.bot.settings.adapter.out.persistence.UserSettingsPersistenceAdapter;
 import io.github.phs314.quicktts.bot.settings.domain.UserSettings;
-import io.github.phs314.quicktts.bot.support.TestDatabase;
-import io.github.phs314.quicktts.bot.support.TestJpa;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
+import io.github.phs314.quicktts.bot.support.TestDatabase;
+import io.github.phs314.quicktts.bot.support.TestJpa;
 import java.time.Clock;
 import java.time.Instant;
 import javax.sql.DataSource;
@@ -66,6 +67,7 @@ class ExistingH2DatabaseMigrationTest {
             var allowlist = context.getBean(AllowedGuildPersistenceAdapter.class);
             allowlist.saveIfAbsent(AllowedGuild.allow(GUILD, Instant.parse("2026-10-11T00:00:00Z")));
             assertThat(allowlist.findAll()).extracting(AllowedGuild::guildId).containsExactly(GUILD);
+            assertThat(context.getBean(AllowlistSeedPersistenceAdapter.class).isSeeded()).isFalse();
         }
     }
 
@@ -91,13 +93,16 @@ class ExistingH2DatabaseMigrationTest {
             assertThat(context.getBean(AllowedGuildPersistenceAdapter.class).findAll())
                     .extracting(AllowedGuild::guildId)
                     .containsExactly(GUILD);
+            // 이미 목록이 있던 DB 는 채운 것으로 이어 받는다 (V7).
+            assertThat(context.getBean(AllowlistSeedPersistenceAdapter.class).isSeeded()).isTrue();
         }
     }
 
     /** 서버와 같은 JPA 설정으로 저장소 어댑터를 띄운다. 엔티티가 옛 DB 의 테이블과도 맞는지 함께 확인된다. */
     private static AnnotationConfigApplicationContext repositories(DataSource dataSource) {
         return TestJpa.context(dataSource, SystemClock.class, DevicePersistenceAdapter.class,
-                PairingPersistenceAdapter.class, UserSettingsPersistenceAdapter.class, AllowedGuildPersistenceAdapter.class);
+                PairingPersistenceAdapter.class, UserSettingsPersistenceAdapter.class, AllowedGuildPersistenceAdapter.class,
+                AllowlistSeedPersistenceAdapter.class);
     }
 
     @Configuration

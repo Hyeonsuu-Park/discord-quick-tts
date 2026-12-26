@@ -29,7 +29,7 @@ public record AuditEvent(String event, Outcome outcome, String actor, Map<String
         SUCCESS,
         /** 권한이 없거나 상한에 걸려 막혔다. */
         DENIED,
-        /** 틀린 코드나 토큰처럼 받은 값이 맞지 않아 이루어지지 않았다. */
+        /** 틀린 코드나 토큰처럼 받은 값이 맞지 않거나, 바깥 서비스가 실패해서 이루어지지 않았다. */
         FAILURE
     }
 
@@ -50,13 +50,18 @@ public record AuditEvent(String event, Outcome outcome, String actor, Map<String
         return new AuditEvent(event, Outcome.DENIED, ANONYMOUS, Map.of());
     }
 
-    /** 받은 값이 맞지 않아 이루어지지 않은 일. 행위자는 {@link #by} 로 정하지 않으면 모르는 사람이다. */
+    /** 이루어지지 않은 일. 행위자는 {@link #by} 나 {@link #bySystem} 으로 정하지 않으면 모르는 사람이다. */
     public static AuditEvent failure(String event) {
         return new AuditEvent(event, Outcome.FAILURE, ANONYMOUS, Map.of());
     }
 
     public AuditEvent by(DiscordUserId user) {
         return new AuditEvent(event, outcome, String.valueOf(user.value()), details);
+    }
+
+    /** 봇 서버가 스스로 하려던 일이다. */
+    public AuditEvent bySystem() {
+        return new AuditEvent(event, outcome, SYSTEM, details);
     }
 
     public AuditEvent with(String key, Object value) {

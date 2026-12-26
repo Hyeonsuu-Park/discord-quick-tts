@@ -59,7 +59,8 @@
 | [0032](0032-archunit-checks-dependencies-only.md) | ArchUnit 은 의존 방향만 검사한다 | 일부 대체됨 (ADR 0035) |
 | [0035](0035-archunit-patterns-and-domain-allowlist.md) | 도메인과 애플리케이션이 어댑터를 모르는지는 폴더 이름과 상관없이 검사하고, 도메인은 써도 되는 것만 적는다 | 채택 |
 | [0040](0040-inbound-adapters-do-not-call-other-contexts.md) | 인바운드 어댑터는 다른 컨텍스트의 유스케이스를 부르지 않고, 다른 컨텍스트 소식은 공개 이벤트로 받는다 | 일부 대체됨 (ADR 0079) |
-| [0079](0079-event-delivery-guarantee.md) | 이벤트는 지금 커밋 뒤 최대 한 번 전달하고 켜질 때 다시 맞추며, 프로세스를 나누면 outbox 로 보낸다 | 채택 |
+| [0079](0079-event-delivery-guarantee.md) | 이벤트는 지금 커밋 뒤 최대 한 번 전달하고 켜질 때 다시 맞추며, 프로세스를 나누면 outbox 로 보낸다 | 일부 대체됨 (ADR 0083) |
+| [0083](0083-reconcile-guilds-with-allowlist.md) | 봇이 들어가 있는 서버는 주기적으로 허용 목록에 맞추고, 허용 목록은 한 번만 처음 채운다 | 채택 |
 | [0041](0041-use-cases-directly-in-port-in.md) | 입력 포트(...UseCase)는 port/in 바로 아래에 둔다 | 채택 |
 | [0045](0045-apps-libs-build-logic-layout.md) | 저장소를 apps, libs, build-logic 으로 나눈다 | 일부 대체됨 (ADR 0060, ADR 0065) |
 | [0060](0060-synthesis-as-gradle-module.md) | 따로 띄울 synthesis 와 공유 커널은 contexts/ 아래 Gradle 모듈로 뺀다 | 대체됨 (ADR 0065) |
@@ -136,7 +137,7 @@
 | [0006](0006-free-tts-engines.md) | TTS 는 무료 비공식 엔진을 쓰고, 실패하면 Google 번역 목소리로 대신 읽는다 | 일부 대체됨 (ADR 0047) |
 | [0007](0007-first-come-voice-channel.md) | 같은 디스코드 서버에서는 먼저 쓰고 있는 음성 채널이 우선이다 | 일부 대체됨 (ADR 0013, ADR 0014) |
 | [0014](0014-bot-seat-aggregate.md) | 디스코드 서버별 봇 자리(BotSeat)를 speech 의 애그리거트로 둔다 | 일부 대체됨 (ADR 0043, ADR 0044) |
-| [0015](0015-guild-allowlist.md) | 봇이 머물 디스코드 서버를 허용 목록으로 정한다 (guild 컨텍스트) | 채택 |
+| [0015](0015-guild-allowlist.md) | 봇이 머물 디스코드 서버를 허용 목록으로 정한다 (guild 컨텍스트) | 일부 대체됨 (ADR 0083) |
 | [0019](0019-spoken-text-cleanup.md) | 문장은 speech 도메인에서 읽기 좋게 다듬은 뒤 엔진에 보낸다 | 일부 대체됨 (ADR 0051) |
 | [0051](0051-text-normalizer.md) | 문장 다듬기 규칙은 speech/domain/normalization 의 TextNormalizer 에 둔다 | 채택 |
 | [0043](0043-play-speech-from-memory.md) | 음성은 임시 파일 없이 메모리에서 바로 재생한다 | 채택 |

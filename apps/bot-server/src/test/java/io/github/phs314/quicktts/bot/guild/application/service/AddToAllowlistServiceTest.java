@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.AddToAllowlistCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuildPort;
+import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowlistSeedPort;
+import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.support.BotOwnerAuthorizer;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.guild.domain.NotBotOwnerException;
@@ -26,9 +28,11 @@ class AddToAllowlistServiceTest {
     private static final GuildId FRIEND = new GuildId(2L);
 
     private final FakeAllowedGuildPort allowedGuilds = new FakeAllowedGuildPort();
+    private final FakeAllowlistSeedPort seed = new FakeAllowlistSeedPort();
+    private final FakeGuildAllowlistConfigPort setting = new FakeGuildAllowlistConfigPort();
     private final FakeAuditPort audit = new FakeAuditPort();
     private final AddToAllowlistService service =
-            new AddToAllowlistService(new BotOwnerAuthorizer(() -> new BotOwner(OWNER), audit), allowedGuilds,
+            new AddToAllowlistService(new BotOwnerAuthorizer(() -> new BotOwner(OWNER), audit), allowedGuilds, seed, setting,
                     Clock.fixed(NOW, ZoneOffset.UTC), audit);
 
     @Test
@@ -40,6 +44,22 @@ class AddToAllowlistServiceTest {
         assertThat(audit.recorded()).containsExactly(
                 AuditEvent.success("allowlist.added").by(OWNER).with("guild", 2L).with("changed", true),
                 AuditEvent.success("allowlist.added").by(OWNER).with("guild", 2L).with("changed", false));
+    }
+
+    @Test
+    void 봇_주인이_직접_넣으면_처음_채운_것으로_본다() {
+        service.add(new AddToAllowlistCommand(OWNER, FRIEND));
+
+        assertThat(seed.isSeeded()).isTrue();
+    }
+
+    @Test
+    void 허용_목록이_꺼져_있을_때_넣은_것은_처음_채운_것으로_보지_않는다() {
+        setting.setEnabled(false);
+
+        service.add(new AddToAllowlistCommand(OWNER, FRIEND));
+
+        assertThat(seed.isSeeded()).isFalse();
     }
 
     @Test

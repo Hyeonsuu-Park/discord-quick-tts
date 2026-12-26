@@ -29,7 +29,7 @@ public class GuildJoinListener extends ListenerAdapter {
      */
     @EventListener(ApplicationReadyEvent.class)
     void leaveNotAllowedGuildsOnStartup() {
-        seedAllowlistUseCase.seedIfEmpty();
+        seedAllowlistUseCase.seedIfNeeded();
         leaveAllNotAllowedGuildsUseCase.leaveAllNotAllowed();
     }
 

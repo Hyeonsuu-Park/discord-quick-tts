@@ -119,12 +119,13 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │   │   ├── port/in/command/    AddToAllowlist, RemoveFromAllowlist, LeaveNotAllowedGuild (...Command)
 │   │   ├── port/in/query/      GetAllowlist (...Query)
 │   │   ├── port/in/dto/        AllowedGuildDto, GuildAllowlistDto
-│   │   ├── port/out/           AllowedGuildPort, JoinedGuildPort, BotOwnerPort, GuildAllowlistConfigPort, GuildAllowlistEventPort
+│   │   ├── port/out/           AllowedGuildPort, AllowlistSeedPort, JoinedGuildPort, BotOwnerPort, GuildAllowlistConfigPort, GuildAllowlistEventPort
 │   │   ├── service/            입력 포트마다 하나
-│   │   └── support/            서비스들이 함께 쓰는 절차 조각: BotOwnerAuthorizer (봇 주인 인가, 거절 감사)
+│   │   └── support/            서비스들이 함께 쓰는 절차 조각: BotOwnerAuthorizer (봇 주인 인가, 거절 감사), GuildLeaver (나가기, 결과 감사)
 │   └── adapter/
 │       ├── in/discord/         /허용목록 슬래시 명령, 초대·시작 때 확인
 │       ├── in/event/           허용 목록에서 빼면 커밋 뒤에 그 서버에서 나가기
+│       ├── in/scheduling/      10분마다 봇이 들어가 있는 서버를 허용 목록에 맞추기
 │       ├── out/discord/        봇이 들어가 있는 서버 보기·나가기, 봇 주인 알아내기
 │       ├── out/event/          허용 목록 이벤트 내기 (스프링 이벤트)
 │       ├── out/persistence/    허용 목록 저장소 (JPA 엔티티 + 매퍼)
@@ -323,7 +324,7 @@ kubectl -n quicktts port-forward svc/bot-server 8080:8080
 - `/허용목록 삭제 서버:<서버 ID>`: 서버를 빼고, 봇이 그 서버에 있으면 나갑니다.
 - `/허용목록 보기`: 허용한 서버 목록을 봅니다.
 
-봇 주인만 쓸 수 있고, 디스코드 서버 관리자에게만 명령이 보입니다. 봇과의 개인 메시지에서도 됩니다. 처음 켤 때 허용 목록이 비어 있으면 봇이 이미 들어가 있는 서버를 모두 넣습니다. 누구나 초대할 수 있게 공개하려면 `QUICKTTS_GUILD_ALLOWLIST_ENABLED=false` 로 허용 목록을 끕니다.
+봇 주인만 쓸 수 있고, 디스코드 서버 관리자에게만 명령이 보입니다. 봇과의 개인 메시지에서도 됩니다. 처음 켤 때 허용 목록이 비어 있으면 봇이 이미 들어가 있는 서버를 한 번만 모두 넣습니다. 그 뒤에 모두 빼면 봇은 어느 서버에도 남지 않습니다. 누구나 초대할 수 있게 공개하려면 `QUICKTTS_GUILD_ALLOWLIST_ENABLED=false` 로 허용 목록을 끕니다.
 
 ## exe 만들기 (Windows)
 

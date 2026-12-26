@@ -27,10 +27,13 @@ public record GuildAllowlist(boolean enabled, Set<GuildId> guilds) {
     }
 
     /**
-     * 처음 채워야 하는지. 허용 목록을 쓰는데 비어 있으면, 봇 주인이 이미 쓰던 디스코드 서버에서 쫓겨나지 않게
-     * 봇이 지금 들어가 있는 디스코드 서버를 모두 넣는다.
+     * 처음 채워야 하는지. 허용 목록을 쓰는데 채운 적 없이 비어 있으면, 봇 주인이 이미 쓰던 디스코드 서버에서 쫓겨나지 않게
+     * 봇이 지금 들어가 있는 디스코드 서버를 모두 넣는다. 채운 적이 있는데 비어 있으면 봇 주인이 모두 뺀 것이라,
+     * 어느 디스코드 서버에도 머물지 않는다 (ADR 0083).
+     *
+     * @param seededBefore 허용 목록을 채운 적이 있는지
      */
-    public boolean needsSeeding() {
-        return enabled && guilds.isEmpty();
+    public boolean needsSeeding(boolean seededBefore) {
+        return enabled && !seededBefore && guilds.isEmpty();
     }
 }

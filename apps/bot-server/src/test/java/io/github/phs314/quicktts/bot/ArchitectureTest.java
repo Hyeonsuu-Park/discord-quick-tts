@@ -105,6 +105,7 @@ class ArchitectureTest {
             .applicationServices("..bot.guild.application..")
             .adapter("discord-command", "..bot.guild.adapter.in.discord..")
             .adapter("event-listener", "..bot.guild.adapter.in.event..")
+            .adapter("scheduling", "..bot.guild.adapter.in.scheduling..")
             .adapter("discord", "..bot.guild.adapter.out.discord..")
             .adapter("event", "..bot.guild.adapter.out.event..")
             .adapter("persistence", "..bot.guild.adapter.out.persistence..")

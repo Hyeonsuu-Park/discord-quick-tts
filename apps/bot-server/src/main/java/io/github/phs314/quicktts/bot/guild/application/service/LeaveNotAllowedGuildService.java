@@ -4,10 +4,8 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.LeaveNotAllowedGu
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.LeaveNotAllowedGuildCommand;
 import io.github.phs314.quicktts.bot.guild.application.port.out.AllowedGuildPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.GuildAllowlistConfigPort;
-import io.github.phs314.quicktts.bot.guild.application.port.out.JoinedGuildPort;
+import io.github.phs314.quicktts.bot.guild.application.support.GuildLeaver;
 import io.github.phs314.quicktts.bot.guild.domain.vo.GuildAllowlist;
-import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
-import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -18,15 +16,14 @@ import org.springframework.stereotype.Service;
 public class LeaveNotAllowedGuildService implements LeaveNotAllowedGuildUseCase {
 
     private final AllowedGuildPort allowedGuildPort;
-    private final JoinedGuildPort joinedGuildPort;
     private final GuildAllowlistConfigPort guildAllowlistConfigPort;
-    private final AuditPort auditPort;
+    private final GuildLeaver guildLeaver;
 
     @Override
     public void leaveIfNotAllowed(LeaveNotAllowedGuildCommand command) {
         GuildId guildId = command.guildId();
-        if (!allowlistFor(guildId).allows(guildId) && joinedGuildPort.leaveWithNotice(guildId)) {
-            auditPort.record(AuditEvent.success("guild.left").with("guild", guildId.value()).with("reason", "not-allowed"));
+        if (!allowlistFor(guildId).allows(guildId)) {
+            guildLeaver.leaveNotAllowed(guildId);
         }
     }
 

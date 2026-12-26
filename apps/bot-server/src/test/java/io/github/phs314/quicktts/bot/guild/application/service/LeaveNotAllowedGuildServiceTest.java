@@ -6,6 +6,7 @@ import io.github.phs314.quicktts.bot.guild.application.port.in.command.LeaveNotA
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeAllowedGuildPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
+import io.github.phs314.quicktts.bot.guild.application.support.GuildLeaver;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
@@ -25,7 +26,7 @@ class LeaveNotAllowedGuildServiceTest {
     private final FakeGuildAllowlistConfigPort setting = new FakeGuildAllowlistConfigPort();
     private final FakeAuditPort audit = new FakeAuditPort();
     private final LeaveNotAllowedGuildService service =
-            new LeaveNotAllowedGuildService(allowedGuilds, joinedGuilds, setting, audit);
+            new LeaveNotAllowedGuildService(allowedGuilds, setting, new GuildLeaver(joinedGuilds, audit));
 
     @Test
     void 허용_목록에_없는_서버에_초대되면_나간다() {

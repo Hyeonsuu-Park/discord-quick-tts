@@ -145,6 +145,7 @@ $prod logs bot-server | grep "audit event=.* outcome=denied"   # 막힌 일만
 | `allowlist.added`, `allowlist.removed` | `/허용목록 추가·삭제` | success | `guild`, `changed` |
 | `allowlist.denied` | 봇 주인이 아닌 사람이 `/허용목록` 을 씀 | denied | `operation`(add, remove, list) |
 | `guild.left` | 허용 목록에 없는 서버에서 나감 | success | `guild`, `reason` |
+| `guild.leave-failed` | 허용 목록에 없는 서버에서 나가지 못함. 10분마다 다시 시도함 | failure | `guild`, `reason` |
 
 오래 안 쓴 기기는 DB 의 `last_used_at`(한 시간 단위, [ADR 0078](adr/0078-device-last-used-at.md))으로 찾습니다. 사용자는 `/연결해제` 메뉴에서 같은 날짜를 봅니다.
 
@@ -153,6 +154,14 @@ $prod exec mysql sh -c 'mysql -uquicktts -p"$MYSQL_PASSWORD" quicktts -e "select
 ```
 
 컨테이너 로그는 서비스마다 30MB(10MB × 3)까지만 남습니다. 오래된 일을 찾으려면 그 전에 파일로 꺼내 둡니다. `$prod logs --no-color bot-server > bot-server-$(date +%F).log`
+
+## 봇이 허용 목록과 다르게 있을 때
+
+봇 서버는 켜질 때와 그 뒤 10분마다, 허용 목록에 없는 디스코드 서버에서 나갑니다([ADR 0083](adr/0083-reconcile-guilds-with-allowlist.md)).
+
+- **뺀 서버에 10분이 지나도 남아 있음**: `$prod logs bot-server | grep -E "guild.leave-failed|나가지 못했습니다"` 에서 디스코드가 거절한 까닭을 봅니다. 급하면 그 서버 관리자가 봇을 내보내면 됩니다.
+- **모두 빼서 봇이 어느 서버에도 없음**: 다시 켜도 목록이 저절로 채워지지 않습니다. 봇과의 개인 메시지에서 `/허용목록 추가` 를 씁니다. 개인 메시지를 열 수 없으면 `.env` 에 `QUICKTTS_GUILD_ALLOWLIST_ENABLED=false` 를 넣고 `$prod up -d`, 봇을 초대해 `/허용목록 추가` 로 그 서버를 넣은 뒤 다시 `true` 로 돌립니다.
+- **DB 를 손으로 고칠 때**: `allowed_guild` 의 줄을 지우면 10분 안에 봇이 그 서버에서 나갑니다.
 
 ## 누가 몰아 보낼 때
 

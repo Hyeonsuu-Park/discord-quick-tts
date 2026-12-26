@@ -6,14 +6,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.github.phs314.quicktts.bot.guild.adapter.in.event.GuildRemovedFromAllowlistListener;
 import io.github.phs314.quicktts.bot.guild.adapter.out.event.GuildAllowlistEventAdapter;
 import io.github.phs314.quicktts.bot.guild.adapter.out.persistence.AllowedGuildPersistenceAdapter;
+import io.github.phs314.quicktts.bot.guild.adapter.out.persistence.AllowlistSeedPersistenceAdapter;
 import io.github.phs314.quicktts.bot.guild.application.port.in.LeaveAllNotAllowedGuildsUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.LeaveNotAllowedGuildUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.RemoveFromAllowlistUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.SeedAllowlistUseCase;
 import io.github.phs314.quicktts.bot.guild.application.port.in.command.RemoveFromAllowlistCommand;
+import io.github.phs314.quicktts.bot.guild.application.port.out.AllowlistSeedPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeGuildAllowlistConfigPort;
 import io.github.phs314.quicktts.bot.guild.application.port.out.FakeJoinedGuildPort;
 import io.github.phs314.quicktts.bot.guild.application.support.BotOwnerAuthorizer;
+import io.github.phs314.quicktts.bot.guild.application.support.GuildLeaver;
 import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.guild.domain.vo.BotOwner;
 import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
@@ -30,6 +33,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionStage;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,6 +73,9 @@ class GuildAllowlistTransactionTest {
     AllowedGuildPersistenceAdapter repository;
 
     @Autowired
+    AllowlistSeedPort allowlistSeedPort;
+
+    @Autowired
     TransactionRecordingJoinedGuildPort joinedGuildPort;
 
     @Test
@@ -78,10 +85,11 @@ class GuildAllowlistTransactionTest {
         joinedGuildPort.join(STRANGER);
         joinedGuildPort.join(MINE);
 
-        assertThatThrownBy(seedAllowlistUseCase::seedIfEmpty).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(seedAllowlistUseCase::seedIfNeeded).isInstanceOf(DataIntegrityViolationException.class);
 
         // 일부만 남았다면 다음에 켤 때 목록이 비어 있지 않아서 남은 디스코드 서버에서 나가게 된다.
         assertThat(repository.findAll()).isEmpty();
+        assertThat(allowlistSeedPort.isSeeded()).isFalse();
     }
 
     @Test
@@ -90,7 +98,7 @@ class GuildAllowlistTransactionTest {
         joinedGuildPort.join(MINE);
         joinedGuildPort.join(STRANGER);
 
-        seedAllowlistUseCase.seedIfEmpty();
+        seedAllowlistUseCase.seedIfNeeded();
         leaveAllNotAllowedGuildsUseCase.leaveAllNotAllowed();
 
         assertThat(joinedGuildPort.left()).containsExactly(STRANGER);
@@ -112,6 +120,23 @@ class GuildAllowlistTransactionTest {
         assertThat(joinedGuildPort.stillAllowedForOthers()).containsExactly(false);
     }
 
+    @Test
+    void 마지막_서버를_뺀_뒤_나가지_못하고_다시_켜도_그_서버를_다시_허용하지_않고_나간다() {
+        joinedGuildPort.join(MINE);
+        seedAllowlistUseCase.seedIfNeeded();
+        joinedGuildPort.setFailing(true);
+        removeFromAllowlistUseCase.remove(new RemoveFromAllowlistCommand(OWNER, MINE));
+        assertThat(joinedGuildPort.joinedGuilds()).containsExactly(MINE);
+
+        // 봇 서버를 다시 켰을 때 GuildJoinListener 가 하는 순서
+        joinedGuildPort.setFailing(false);
+        seedAllowlistUseCase.seedIfNeeded();
+        leaveAllNotAllowedGuildsUseCase.leaveAllNotAllowed();
+
+        assertThat(repository.findAll()).isEmpty();
+        assertThat(joinedGuildPort.left()).containsExactly(MINE);
+    }
+
     /**
      * 나갈 때마다 그때 트랜잭션이 열려 있었는지와, 트랜잭션 밖의 새 연결에서 그 서버가 아직 허용 목록에 보이는지 적어 둔다.
      * 커밋 뒤 이벤트를 받는 동안에는 스프링이 트랜잭션을 아직 정리하지 않아서 열린 것으로 보이므로, 커밋됐는지는 새 연결로 본다.
@@ -127,7 +152,7 @@ class GuildAllowlistTransactionTest {
         }
 
         @Override
-        public boolean leaveWithNotice(GuildId guildId) {
+        public CompletionStage<Boolean> leaveWithNotice(GuildId guildId) {
             leftInTransaction.add(TransactionSynchronizationManager.isActualTransactionActive());
             stillAllowedForOthers.add(isAllowedSeenFromNewConnection(guildId));
             return super.leaveWithNotice(guildId);
@@ -157,7 +182,7 @@ class GuildAllowlistTransactionTest {
     }
 
     @Configuration
-    @Import({TestJpa.Config.class, AllowedGuildPersistenceAdapter.class})
+    @Import({TestJpa.Config.class, AllowedGuildPersistenceAdapter.class, AllowlistSeedPersistenceAdapter.class})
     static class Config {
 
         @Bean
@@ -171,24 +196,24 @@ class GuildAllowlistTransactionTest {
         }
 
         @Bean
-        SeedAllowlistService seedAllowlistService(
-                AllowedGuildPersistenceAdapter repository, TransactionRecordingJoinedGuildPort joinedGuildPort) {
-            return new SeedAllowlistService(repository, joinedGuildPort,
+        SeedAllowlistService seedAllowlistService(AllowedGuildPersistenceAdapter repository,
+                AllowlistSeedPort allowlistSeedPort, TransactionRecordingJoinedGuildPort joinedGuildPort) {
+            return new SeedAllowlistService(repository, allowlistSeedPort, joinedGuildPort,
                     new FakeGuildAllowlistConfigPort(), Clock.fixed(NOW, ZoneOffset.UTC));
         }
 
         @Bean
-        LeaveAllNotAllowedGuildsService leaveAllNotAllowedGuildsService(
-                AllowedGuildPersistenceAdapter repository, TransactionRecordingJoinedGuildPort joinedGuildPort) {
-            return new LeaveAllNotAllowedGuildsService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort(),
-                    new FakeAuditPort());
+        LeaveAllNotAllowedGuildsService leaveAllNotAllowedGuildsService(AllowedGuildPersistenceAdapter repository,
+                AllowlistSeedPort allowlistSeedPort, TransactionRecordingJoinedGuildPort joinedGuildPort) {
+            return new LeaveAllNotAllowedGuildsService(repository, allowlistSeedPort, joinedGuildPort,
+                    new FakeGuildAllowlistConfigPort(), new GuildLeaver(joinedGuildPort, new FakeAuditPort()));
         }
 
         @Bean
         LeaveNotAllowedGuildService leaveNotAllowedGuildService(
                 AllowedGuildPersistenceAdapter repository, TransactionRecordingJoinedGuildPort joinedGuildPort) {
-            return new LeaveNotAllowedGuildService(repository, joinedGuildPort, new FakeGuildAllowlistConfigPort(),
-                    new FakeAuditPort());
+            return new LeaveNotAllowedGuildService(repository, new FakeGuildAllowlistConfigPort(),
+                    new GuildLeaver(joinedGuildPort, new FakeAuditPort()));
         }
 
         @Bean
