@@ -22,6 +22,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
+import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import java.util.Map;
 import java.util.Set;
 
@@ -36,6 +37,7 @@ class ArchitectureTest {
 
     private static final String ROOT_PACKAGE = "io.github.phs314.quicktts";
     private static final String BOT_PACKAGE = ROOT_PACKAGE + ".bot";
+    private static final String API_CONTRACT_PACKAGE = ROOT_PACKAGE + ".api";
     private static final String SYNTHESIS_PACKAGE = ROOT_PACKAGE + ".synthesis";
 
     /**
@@ -210,7 +212,7 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("..bot.config..");
 
     /**
-     * 인바운드 어댑터는 애그리거트(domain 패키지 바로 아래 클래스. 예외와 오류 종류 enum 은 빼고)를 쓰지 않고
+     * 인바운드 어댑터는 애그리거트(domain 패키지 바로 아래 클래스. 예외와 오류 코드·종류는 빼고)를 쓰지 않고
      * 입력 포트의 Dto 로만 본다 (ADR 0010).
      */
     @ArchTest
@@ -218,6 +220,7 @@ class ArchitectureTest {
             .that().resideInAPackage("..bot.*.adapter.in..")
             .should().dependOnClassesThat(resideInAPackage("..bot.*.domain")
                     .and(not(assignableTo(Throwable.class)))
+                    .and(not(assignableTo(ErrorCode.class)))
                     .and(not(JavaClass.Predicates.ENUMS)));
 
     /**
@@ -257,14 +260,22 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("..bot.*.adapter..");
 
     /**
-     * 도메인은 자바 표준 라이브러리와 도메인(공유 커널 bot.shared.domain 포함), 클라이언트와 함께 쓰는 API 약속(libs/api-contract 의 오류 코드)만 쓴다.
-     * 쓰면 안 되는 라이브러리를 적는 대신 써도 되는 것만 적어서, 새 라이브러리를 들여도 이 규칙은 그대로 막는다 (ADR 0035).
+     * 도메인은 자바 표준 라이브러리와 도메인(공유 커널 bot.shared.domain 포함)만 쓴다.
+     * 쓰면 안 되는 라이브러리를 적는 대신 써도 되는 것만 적어서, 새 라이브러리를 들여도 이 규칙은 그대로 막는다 (ADR 0035, ADR 0084).
      */
     @ArchTest
     static final ArchRule domainDependsOnlyOnJavaAndDomain = classes()
             .that().resideInAPackage("..bot.*.domain..")
-            .should().onlyDependOnClassesThat().resideInAnyPackage(
-                    "java..", "..bot.*.domain..", ROOT_PACKAGE + ".api..");
+            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "..bot.*.domain..");
+
+    /**
+     * 클라이언트와 나누는 API 약속(libs/api-contract)은 웹 어댑터와 조립 코드만 안다.
+     * 도메인과 애플리케이션은 자기 오류 코드를 쓰고, 공개 오류 코드로는 웹 어댑터가 바꾼다 (ADR 0084).
+     */
+    @ArchTest
+    static final ArchRule onlyWebAdaptersUseApiContract = noClasses()
+            .that().resideOutsideOfPackages("..bot.*.adapter.in.web..", "..bot.config..")
+            .should().dependOnClassesThat().resideInAPackage(API_CONTRACT_PACKAGE + "..");
 
     /** 서비스에는 빈 등록(@Service)과 트랜잭션(@Transactional) 애너테이션만 허용한다 (ADR 0009). */
     @ArchTest

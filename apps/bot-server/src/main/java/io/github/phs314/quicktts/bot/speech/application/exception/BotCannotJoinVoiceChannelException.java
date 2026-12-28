@@ -1,9 +1,8 @@
 package io.github.phs314.quicktts.bot.speech.application.exception;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
-import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
-import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
+import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
+import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
 
 /**
  * 봇이 그 음성 채널에 들어갈 수 없을 때 던진다. 채널 인원이 꽉 찼거나 봇에게 연결 권한이 없는 경우,
@@ -13,6 +12,6 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 public class BotCannotJoinVoiceChannelException extends BusinessException {
 
     public BotCannotJoinVoiceChannelException(VoiceChannel channel, Throwable cause) {
-        super(ErrorKind.PERMISSION_DENIED, ApiErrorCode.BOT_CANNOT_JOIN_VOICE_CHANNEL, "봇이 이 음성 채널에 들어갈 수 없습니다. 채널 인원이 꽉 찼거나 봇에게 연결 권한이 없습니다: " + channel, cause);
+        super(SpeechErrorCode.BOT_CANNOT_JOIN_VOICE_CHANNEL, "봇이 이 음성 채널에 들어갈 수 없습니다. 채널 인원이 꽉 찼거나 봇에게 연결 권한이 없습니다: " + channel, cause);
     }
 }

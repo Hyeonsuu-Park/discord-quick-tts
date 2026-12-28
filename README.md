@@ -64,11 +64,11 @@ ADR 목록과 상태(채택, 일부 대체됨), 새 ADR 을 쓰는 법은 [docs/
 ```
 apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 ├── speech/
-│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트)
+│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트), SpeechErrorCode
 │   │   ├── normalization/      TextNormalizer (읽기 다듬기 규칙, 도메인 서비스)
 │   │   └── vo/                 QuickChatMessage, SpokenText, VoiceChannel, ChannelId, Audio (값 객체)
 │   ├── application/
-│   │   ├── exception/          AuthorNotInVoiceChannel, VoiceChannelInUse, BotCannotJoinVoiceChannel, UnplayableAudio 예외
+│   │   ├── exception/          AuthorNotInVoiceChannel, VoiceChannelInUse, BotCannotJoinVoiceChannel, SpeechQueueFull, UserVoiceUnavailable, UnplayableAudio 예외
 │   │   ├── port/in/            SpeakQuickChat, FindCurrentUserVoiceChannel, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState (...UseCase, 메서드 하나씩)
 │   │   ├── port/in/command/    SpeakQuickChat, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState (...Command)
 │   │   ├── port/in/query/      FindCurrentUserVoiceChannel (...Query)
@@ -76,14 +76,14 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │   │   ├── port/out/           VoiceStatePort, SpeechPlayerPort, BotVoiceStatePort, UserVoicePort, TextToSpeechPort
 │   │   └── service/            입력 포트마다 하나 (SpeakQuickChatService 등)
 │   └── adapter/
-│       ├── in/web/             quick chat REST 컨트롤러와 웹 매퍼
+│       ├── in/web/             quick chat REST 컨트롤러와 웹 매퍼, 공개 오류 코드로 바꾸는 표
 │       ├── in/discord/         음성 채널 입·퇴장 소식, 봇이 디스코드 서버에서 나간 소식
 │       ├── out/discord/        JDA + LavaPlayer 로 채널 찾기, 들어가기·재생·나가기
 │       ├── out/memory/         봇 음성 상태 저장소 (메모리)
 │       ├── out/settings/       settings 에 사용자가 고른 목소리 묻기
 │       └── out/synthesis/      synthesis 서비스에 음성 만들어 달라고 하기 (HTTP)
 ├── settings/
-│   ├── domain/                 UserSettings (사용자 설정, 애그리거트), UnknownVoiceException
+│   ├── domain/                 UserSettings (사용자 설정, 애그리거트), SettingsErrorCode, UnknownVoiceException
 │   │   └── vo/                 VoiceChoice, VoiceChoices (고를 수 있는 목소리와 기본 목소리)
 │   ├── application/
 │   │   ├── port/in/            GetUserSettings (speech 도 부름), GetVoiceChoices, ChangeVoice (...UseCase)
@@ -97,7 +97,7 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │       ├── out/persistence/    사용자 설정 저장소 (JPA 엔티티 + 매퍼)
 │       └── out/synthesis/      synthesis 서비스에 목소리 목록 묻기 (HTTP)
 ├── identity/
-│   ├── domain/                 Pairing, Device (엔티티), InvalidPairingCodeException
+│   ├── domain/                 Pairing, Device (엔티티), IdentityErrorCode, InvalidPairingCodeException
 │   │   └── vo/                 PairingCode, DeviceToken, DeviceId, DeviceName (값 객체)
 │   ├── application/
 │   │   ├── port/in/            IssuePairingCode, RegisterDevice, AuthenticateDevice, MarkDeviceUsed, GetDevices, UnlinkDevice, UnlinkAllDevices (...UseCase, port/in 전체가 공개 입구)
@@ -107,11 +107,11 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │   │   ├── port/out/           PairingPort, DevicePort
 │   │   └── service/            입력 포트마다 하나 (RegisterDeviceService 등)
 │   └── adapter/
-│       ├── in/web/             기기 등록 REST 컨트롤러와 웹 매퍼, 기기 토큰 인증 필터
+│       ├── in/web/             기기 등록 REST 컨트롤러와 웹 매퍼, 기기 토큰 인증 필터, 공개 오류 코드로 바꾸는 표
 │       ├── in/discord/         /연결 슬래시 명령
 │       └── out/persistence/    기기, 연결 코드 저장소 (JPA 엔티티 + 매퍼)
 ├── guild/
-│   ├── domain/                 AllowedGuild (허용한 디스코드 서버), NotBotOwnerException
+│   ├── domain/                 AllowedGuild (허용한 디스코드 서버), GuildErrorCode, NotBotOwnerException
 │   │   ├── vo/                 GuildAllowlist (허용 목록으로 머물 곳 정하기), BotOwner (봇 주인만 허용 목록을 다룸)
 │   │   └── event/              GuildRemovedFromAllowlist (허용 목록에서 뺐다)
 │   ├── application/
@@ -131,7 +131,7 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │       ├── out/persistence/    허용 목록 저장소 (JPA 엔티티 + 매퍼)
 │       └── out/config/         허용 목록을 쓸지 설정 값 (GuildAllowlistProperties)
 ├── shared/                     공유 커널
-│   ├── domain/                 예외 공통 부모 BusinessException, ErrorKind, InvalidDomainValueException
+│   ├── domain/                 예외 공통 부모 BusinessException, ErrorCode, ErrorKind, SharedErrorCode, InvalidDomainValueException
 │   │   └── vo/                 DiscordUserId, GuildId, VoiceId
 │   ├── application/port/out/   AuditPort, AuditEvent (모든 컨텍스트가 함께 쓰는 감사 기록 포트)
 │   └── adapter/                웹·디스코드 공통 예외 처리, 슬래시 명령 묶음, 보낸 곳 IP 를 MDC 에 싣는 필터, 감사 로그 어댑터(out/audit)
@@ -143,7 +143,7 @@ synthesis 서비스(`apps/synthesis-service`)도 같은 모양입니다. 서비�
 
 ```
 apps/synthesis-service/src/main/java/io/github/phs314/quicktts/synthesis/
-├── domain/                     예외 공통 부모 BusinessException, ErrorKind (이 서비스 것)
+├── domain/                     예외 공통 부모 BusinessException, SynthesisErrorCode, ErrorKind (이 서비스 것)
 │   └── vo/                     VoiceId, Voice, VoiceCatalog, Audio (값 객체)
 ├── application/
 │   ├── exception/              SpeechSynthesisException
@@ -160,7 +160,7 @@ apps/synthesis-service/src/main/java/io/github/phs314/quicktts/synthesis/
 
 `ArchitectureTest`(ArchUnit)가 빌드 때마다 다음 의존 규칙을 확인합니다. ArchUnit 은 무엇이 무엇을 알아도 되는지만 봅니다 ([ADR 0032](docs/adr/0032-archunit-checks-dependencies-only.md)).
 
-- 각 컨텍스트의 `domain` 은 자바 표준 라이브러리와 도메인, `libs/api-contract` 의 오류 코드만 쓰고, `application` 은 스프링 중 `@Service`, `@Transactional` 만 씁니다 ([ADR 0009](docs/adr/0009-spring-annotations-on-services.md), [ADR 0035](docs/adr/0035-archunit-patterns-and-domain-allowlist.md)). `domain` 과 `application` 은 어떤 어댑터 폴더도 모르고, 어댑터끼리도 서로 모릅니다.
+- 각 컨텍스트의 `domain` 은 자바 표준 라이브러리와 도메인만 쓰고, `application` 은 스프링 중 `@Service`, `@Transactional` 만 씁니다 ([ADR 0009](docs/adr/0009-spring-annotations-on-services.md), [ADR 0035](docs/adr/0035-archunit-patterns-and-domain-allowlist.md)). `domain` 과 `application` 은 어떤 어댑터 폴더도 모르고, 어댑터끼리도 서로 모릅니다. 클라이언트와 나누는 `libs/api-contract` 는 웹 어댑터와 `config` 만 씁니다 ([ADR 0084](docs/adr/0084-domain-error-codes-per-context.md)).
 - 컨텍스트끼리는 컨텍스트 지도(`ArchitectureTest.CONTEXT_MAP`)에 적힌 대로만, 상대의 공개 입구(`application.port.in`)로만 부릅니다. 부르는 자리는 서비스의 출력 포트를 구현한 `adapter/out/<상대>` 하나이고, 인바운드 어댑터와 서비스, 도메인은 다른 컨텍스트를 모릅니다. 다른 컨텍스트에 알리기만 하면 될 때는 보내는 쪽이 `...EventPort` 로 공개 이벤트(`application/port/in/event`)를 내고, 받는 쪽 `adapter/in/event` 리스너가 받아 자기 유스케이스를 부릅니다. 지금은 `speech` 가 `settings`(읽을 목소리)를 부릅니다. synthesis 서비스는 다른 서비스라서 `speech` 와 `settings` 의 `adapter/out/synthesis` 가 그 웹 API 약속(`libs/synthesis-contract`)으로만 부릅니다. 상대가 돌려주는 것은 `...Dto` 이고 받는 쪽 어댑터가 자기 값 객체로 바꿉니다. `identity`, `guild` 는 다른 컨텍스트와 서로 모르고, `shared` 는 어느 컨텍스트도 모릅니다 ([ADR 0026](docs/adr/0026-calls-between-contexts.md), [ADR 0040](docs/adr/0040-inbound-adapters-do-not-call-other-contexts.md)).
 - 인바운드 어댑터는 입력 포트로만 애플리케이션을 부르고, 애그리거트(`Device`, `Pairing`, `BotVoiceState`, `UserSettings`)를 직접 쓰지 않고 입력 포트가 돌려주는 `...Dto` 로만 봅니다 ([ADR 0010](docs/adr/0010-use-cases-return-dtos.md)).
 - 서비스는 다른 서비스의 입력 포트(`...UseCase`)를 쓰지 않고 출력 포트와 도메인만 씁니다 ([ADR 0008](docs/adr/0008-one-service-per-use-case.md)).
@@ -177,7 +177,7 @@ apps/synthesis-service/src/main/java/io/github/phs314/quicktts/synthesis/
 - 저장소 어댑터는 Spring Data JPA 를 쓰고, JPA 엔티티(`DeviceJpaEntity`)를 도메인과 따로 둡니다. 엔티티와 애그리거트는 같은 패키지의 퍼시스턴스 매퍼(`DevicePersistenceMapper`)가 옮기고, 도메인 클래스에는 JPA 애너테이션을 붙이지 않습니다 ([ADR 0038](docs/adr/0038-jpa-entities-with-persistence-mappers.md)).
 - 기기 토큰 인증은 스프링 시큐리티가 맡습니다. 기기 등록과 상태 확인(`/actuator/health`)만 토큰 없이 열려 있고, identity 의 필터가 `Bearer` 토큰으로 연결한 디스코드 사용자를 알아내면 컨트롤러는 `@AuthenticationPrincipal DiscordUserId` 로 받습니다 ([ADR 0031](docs/adr/0031-device-token-authentication-with-spring-security.md), [ADR 0036](docs/adr/0036-health-and-metrics-with-actuator.md)).
 - 도메인 규칙을 어겼을 때 던지는 예외는 각 컨텍스트의 `domain` 바로 아래에 둡니다. 데이터 상태로 정하는 규칙은 애그리거트와 값 객체에, 누가 부르는지로 정하는 권한은 서비스에 둡니다 ([ADR 0024](docs/adr/0024-rules-live-in-the-domain.md)).
-- 우리가 만든 예외는 모두 `BusinessException` 을 상속하고 종류(`ErrorKind`)를 가집니다. 웹은 `ApiExceptionHandler` 한 곳이 종류로 HTTP 상태를 정하고 예상하지 못한 실패까지 같은 오류 응답 모양으로 돌려주며, 디스코드 명령은 명령이 잡지 않은 실패에도 답이 가도록 감싸서 등록합니다 ([ADR 0025](docs/adr/0025-business-exceptions-by-kind.md)).
+- 우리가 만든 예외는 `BusinessException` 을 상속하고 자기 컨텍스트의 오류 코드(`SpeechErrorCode` 등)를 가지며, 오류 코드가 종류(`ErrorKind`)를 정합니다. 유스케이스에 닿기 전에 웹 어댑터가 막은 요청만 `ApiException` 입니다. 웹은 `ApiExceptionHandler` 한 곳이 종류로 HTTP 상태를 정하고, 오류 코드를 컨텍스트마다 있는 표(`ApiErrorCodeMapping`)로 공개 오류 코드(`ApiErrorCode`)로 바꾸고, 예상하지 못한 실패까지 같은 오류 응답 모양으로 돌려주며, 디스코드 명령은 명령이 잡지 않은 실패에도 답이 가도록 감싸서 등록합니다 ([ADR 0025](docs/adr/0025-business-exceptions-by-kind.md), [ADR 0084](docs/adr/0084-domain-error-codes-per-context.md)).
 - 출력 포트를 구현한 어댑터 이름은 `<포트 이름에서 Port 를 뺀 것><폴더 이름>Adapter` 입니다(`DevicePersistenceAdapter`, `BotOwnerDiscordAdapter`, `BotVoiceStateMemoryAdapter`). 폴더 뜻이 이미 이름에 있으면 한 번만 씁니다(`GuildAllowlistEventAdapter`, `SpeechSynthesizerAdapter`). 포트를 구현하지 않는 도우미(`EdgeReadAloudEngine`, `GuildSpeechQueue`)와 Spring Data 인터페이스(`DeviceSpringDataRepository`)는 `Adapter` 를 붙이지 않고, 같은 폴더의 파일은 모두 대상 이름으로 시작합니다 ([ADR 0039](docs/adr/0039-outbound-adapters-end-with-adapter.md)).
 - 디스코드 서버는 코드에서 언제나 `guild` 이고 `server` 는 봇 서버만 뜻합니다 ([ADR 0027](docs/adr/0027-naming-rules.md)).
 - 이름은 디스코드 개발자 문서와 화면에 있는 말을 먼저 쓰고(Voice State, `author`, Keybind), 없으면 TTS 업계·스프링·Google API 지침 같은 실무 표준을 씁니다. 디스코드에 있는 말(speaker, owner, session)을 다른 뜻으로 쓰지 않고, 비유로 이름을 짓지 않습니다 ([ADR 0044](docs/adr/0044-discord-vocabulary-first-names.md)).

@@ -3,7 +3,6 @@ package io.github.phs314.quicktts.bot.identity.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.bot.identity.application.port.in.command.RegisterDeviceCommand;
 import io.github.phs314.quicktts.bot.identity.application.port.out.FakeDevicePort;
 import io.github.phs314.quicktts.bot.identity.application.port.out.FakePairingPort;
@@ -64,7 +63,7 @@ class RegisterDeviceServiceTest {
                 .isInstanceOf(InvalidPairingCodeException.class);
         assertThat(devices.saved()).isEmpty();
         assertThat(audit.recorded()).containsExactly(
-                AuditEvent.failure("device.registration-rejected").with("reason", ApiErrorCode.INVALID_PAIRING_CODE));
+                AuditEvent.failure("device.registration-rejected").with("reason", "invalid-pairing-code"));
     }
 
     @Test

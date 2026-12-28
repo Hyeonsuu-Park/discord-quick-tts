@@ -9,9 +9,6 @@ public enum ErrorKind {
     /** 요청 값이 규칙에 맞지 않음. 다시 보내도 같다. */
     INVALID_ARGUMENT,
 
-    /** 누가 보냈는지 알 수 없음 (기기 토큰이 없거나 해제됨). */
-    UNAUTHENTICATED,
-
     /** 누가 보냈는지는 알지만 할 수 없음 (봇 주인이 아님, 봇에게 권한이 없음). */
     PERMISSION_DENIED,
 

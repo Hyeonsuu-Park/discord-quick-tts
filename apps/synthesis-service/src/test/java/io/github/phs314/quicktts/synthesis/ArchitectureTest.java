@@ -19,6 +19,7 @@ import com.tngtech.archunit.lang.ArchRule;
 class ArchitectureTest {
 
     private static final String CONTRACT = "io.github.phs314.quicktts.synthesis.contract..";
+    private static final String API_CONTRACT = "io.github.phs314.quicktts.api..";
 
     @ArchTest
     static final ArchRule synthesisIsHexagonal = onionArchitecture()
@@ -34,12 +35,11 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage(
                     "io.github.phs314.quicktts.bot..", "io.github.phs314.quicktts.client..");
 
-    /** 도메인은 자바 표준 라이브러리와 도메인, API 약속(오류 코드)만 쓴다 (ADR 0035). */
+    /** 도메인은 자바 표준 라이브러리와 도메인만 쓴다 (ADR 0035, ADR 0084). */
     @ArchTest
     static final ArchRule domainDependsOnlyOnJavaAndDomain = classes()
             .that().resideInAPackage("..synthesis.domain..")
-            .should().onlyDependOnClassesThat().resideInAnyPackage(
-                    "java..", "..synthesis.domain..", "io.github.phs314.quicktts.api..");
+            .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "..synthesis.domain..");
 
     /** 도메인과 애플리케이션은 어댑터도, 웹 API 약속도 모른다 (ADR 0035). */
     @ArchTest
@@ -47,11 +47,11 @@ class ArchitectureTest {
             .that().resideInAnyPackage("..synthesis.domain..", "..synthesis.application..")
             .should().dependOnClassesThat().resideInAnyPackage("..synthesis.adapter..", CONTRACT);
 
-    /** 웹 API 약속은 웹 어댑터만 구현한다. 엔진 어댑터가 약속 모양에 묶이지 않게 한다. */
+    /** 웹 API 약속과 공개 오류 코드는 웹 어댑터만 쓴다. 엔진 어댑터와 도메인이 약속 모양에 묶이지 않게 한다 (ADR 0084). */
     @ArchTest
     static final ArchRule onlyWebAdapterUsesContract = noClasses()
             .that().resideOutsideOfPackages("..synthesis.adapter.in.web..", CONTRACT)
-            .should().dependOnClassesThat().resideInAPackage(CONTRACT);
+            .should().dependOnClassesThat().resideInAnyPackage(CONTRACT, API_CONTRACT);
 
     /** 서비스에는 빈 등록(@Service)과 트랜잭션(@Transactional) 애너테이션만 허용한다 (ADR 0009). */
     @ArchTest

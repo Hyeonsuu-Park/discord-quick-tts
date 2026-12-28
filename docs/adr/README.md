@@ -57,7 +57,7 @@
 | [0023](0023-properties-per-adapter.md) | 설정 값은 그 값을 쓰는 어댑터 패키지에 둔다 | 일부 대체됨 (ADR 0047) |
 | [0026](0026-calls-between-contexts.md) | 컨텍스트 사이 호출은 컨텍스트 지도와 공개 입구로만 한다 | 일부 대체됨 (ADR 0031, ADR 0033, ADR 0040) |
 | [0032](0032-archunit-checks-dependencies-only.md) | ArchUnit 은 의존 방향만 검사한다 | 일부 대체됨 (ADR 0035) |
-| [0035](0035-archunit-patterns-and-domain-allowlist.md) | 도메인과 애플리케이션이 어댑터를 모르는지는 폴더 이름과 상관없이 검사하고, 도메인은 써도 되는 것만 적는다 | 채택 |
+| [0035](0035-archunit-patterns-and-domain-allowlist.md) | 도메인과 애플리케이션이 어댑터를 모르는지는 폴더 이름과 상관없이 검사하고, 도메인은 써도 되는 것만 적는다 | 일부 대체됨 (ADR 0084) |
 | [0040](0040-inbound-adapters-do-not-call-other-contexts.md) | 인바운드 어댑터는 다른 컨텍스트의 유스케이스를 부르지 않고, 다른 컨텍스트 소식은 공개 이벤트로 받는다 | 일부 대체됨 (ADR 0079) |
 | [0079](0079-event-delivery-guarantee.md) | 이벤트는 지금 커밋 뒤 최대 한 번 전달하고 켜질 때 다시 맞추며, 프로세스를 나누면 outbox 로 보낸다 | 일부 대체됨 (ADR 0083) |
 | [0083](0083-reconcile-guilds-with-allowlist.md) | 봇이 들어가 있는 서버는 주기적으로 허용 목록에 맞추고, 허용 목록은 한 번만 처음 채운다 | 채택 |
@@ -103,7 +103,8 @@
 
 | ADR | 제목 | 상태 |
 | --- | --- | --- |
-| [0025](0025-business-exceptions-by-kind.md) | 예상한 실패는 공통 부모와 종류로 나누고, 어댑터마다 한 곳에서 처리한다 | 일부 대체됨 (ADR 0032, ADR 0043, ADR 0044, ADR 0069) |
+| [0025](0025-business-exceptions-by-kind.md) | 예상한 실패는 공통 부모와 종류로 나누고, 어댑터마다 한 곳에서 처리한다 | 일부 대체됨 (ADR 0032, ADR 0043, ADR 0044, ADR 0069, ADR 0084) |
+| [0084](0084-domain-error-codes-per-context.md) | 오류 코드는 컨텍스트마다 도메인의 말로 두고, 공개 오류 코드로는 웹 어댑터가 바꾼다 | 채택 |
 
 ### 데이터와 동시성
 

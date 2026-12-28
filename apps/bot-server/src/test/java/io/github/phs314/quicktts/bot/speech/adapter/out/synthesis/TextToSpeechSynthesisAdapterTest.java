@@ -8,7 +8,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
+import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.SpokenText;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
@@ -64,7 +64,7 @@ class TextToSpeechSynthesisAdapterTest {
 
         assertThatThrownBy(() -> adapter.synthesize(new SpokenText("안녕"), SUNHI))
                 .isInstanceOfSatisfying(SynthesisServiceUnavailableException.class,
-                        e -> assertThat(e.code()).isEqualTo(ApiErrorCode.SPEECH_SYNTHESIS_FAILED));
+                        e -> assertThat(e.code()).isEqualTo(SpeechErrorCode.SPEECH_SYNTHESIS_FAILED));
     }
 
     @Test

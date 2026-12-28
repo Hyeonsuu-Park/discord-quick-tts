@@ -14,7 +14,6 @@ class ApiExceptionHandlerTest {
     void 종류마다_정해진_HTTP_상태로_바꾼다() {
         Map<ErrorKind, HttpStatus> expected = Map.of(
                 ErrorKind.INVALID_ARGUMENT, HttpStatus.BAD_REQUEST,
-                ErrorKind.UNAUTHENTICATED, HttpStatus.UNAUTHORIZED,
                 ErrorKind.PERMISSION_DENIED, HttpStatus.FORBIDDEN,
                 ErrorKind.FAILED_PRECONDITION, HttpStatus.CONFLICT,
                 ErrorKind.UNAVAILABLE, HttpStatus.BAD_GATEWAY,

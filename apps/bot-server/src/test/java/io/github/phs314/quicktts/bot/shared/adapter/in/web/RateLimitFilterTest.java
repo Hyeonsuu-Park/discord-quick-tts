@@ -6,7 +6,6 @@ import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditEvent;
 import io.github.phs314.quicktts.bot.shared.application.port.out.FakeAuditPort;
-import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +50,7 @@ class RateLimitFilterTest {
         assertThat(passes(post(QuickTtsApi.QUICK_CHAT_PATH), response)).isFalse();
 
         assertThat(resolved).singleElement()
-                .isInstanceOfSatisfying(BusinessException.class, e -> assertThat(e.code()).isEqualTo(ApiErrorCode.TOO_MANY_REQUESTS));
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.apiCode()).isEqualTo(ApiErrorCode.TOO_MANY_REQUESTS));
         assertThat(Long.parseLong(response.getHeader(HttpHeaders.RETRY_AFTER))).isBetween(1L, 60L);
         assertThat(audit.recorded()).containsExactly(AuditEvent.denied("request.rate-limited").by(new DiscordUserId(1L))
                 .with("key", "user:1")

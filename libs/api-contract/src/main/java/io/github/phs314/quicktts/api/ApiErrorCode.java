@@ -32,10 +32,10 @@ public final class ApiErrorCode {
     /** TTS 엔진이 음성을 만들지 못함. 502. */
     public static final String SPEECH_SYNTHESIS_FAILED = "speech-synthesis-failed";
 
-    /** 고를 수 있는 목소리 목록에 없는 목소리. 400. 지금은 디스코드 {@code /목소리} 에서만 생긴다. */
+    /** 고를 수 있는 목소리 목록에 없는 목소리. 400. 디스코드 {@code /목소리} 에서만 생기는 실패라 웹 API 는 싣지 않는다. 이미 나눠 준 목록이라 남겨 둔다. */
     public static final String UNKNOWN_VOICE = "unknown-voice";
 
-    /** 봇 주인만 할 수 있는 일. 403. 지금은 디스코드 {@code /허용목록} 에서만 생긴다. */
+    /** 봇 주인만 할 수 있는 일. 403. 디스코드 {@code /허용목록} 에서만 생기는 실패라 웹 API 는 싣지 않는다. 이미 나눠 준 목록이라 남겨 둔다. */
     public static final String NOT_BOT_OWNER = "not-bot-owner";
 
     /**

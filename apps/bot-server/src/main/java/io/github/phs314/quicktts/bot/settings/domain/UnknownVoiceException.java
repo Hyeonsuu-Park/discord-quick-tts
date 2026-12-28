@@ -1,8 +1,6 @@
 package io.github.phs314.quicktts.bot.settings.domain;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
-import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
 
 /**
@@ -11,6 +9,6 @@ import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
 public class UnknownVoiceException extends BusinessException {
 
     public UnknownVoiceException(VoiceId voiceId) {
-        super(ErrorKind.INVALID_ARGUMENT, ApiErrorCode.UNKNOWN_VOICE, "없는 목소리입니다: " + voiceId.value());
+        super(SettingsErrorCode.UNKNOWN_VOICE, "없는 목소리입니다: " + voiceId.value());
     }
 }

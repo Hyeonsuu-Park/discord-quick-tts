@@ -8,27 +8,23 @@ import java.util.Objects;
  */
 public abstract class BusinessException extends RuntimeException {
 
-    private final ErrorKind kind;
-    private final String code;
+    private final SynthesisErrorCode code;
 
-    /**
-     * @param code 클라이언트와 함께 쓰는 오류 코드 ({@code libs/api-contract} 의 {@code ApiErrorCode})
-     */
-    protected BusinessException(ErrorKind kind, String code, String message, Throwable cause) {
+    protected BusinessException(SynthesisErrorCode code, String message, Throwable cause) {
         super(message, cause);
-        this.kind = Objects.requireNonNull(kind);
         this.code = Objects.requireNonNull(code);
     }
 
-    protected BusinessException(ErrorKind kind, String code, String message) {
-        this(kind, code, message, null);
+    protected BusinessException(SynthesisErrorCode code, String message) {
+        this(code, message, null);
     }
 
     public ErrorKind kind() {
-        return kind;
+        return code.kind();
     }
 
-    public String code() {
+    /** 도메인의 오류 코드. 클라이언트에 보낼 공개 오류 코드는 웹 어댑터가 이것으로 고른다 (ADR 0084). */
+    public SynthesisErrorCode code() {
         return code;
     }
 }

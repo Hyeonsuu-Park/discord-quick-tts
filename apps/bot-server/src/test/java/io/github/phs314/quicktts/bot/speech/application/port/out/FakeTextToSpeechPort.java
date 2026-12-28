@@ -1,8 +1,7 @@
 package io.github.phs314.quicktts.bot.speech.application.port.out;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
-import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
+import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.SpokenText;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
@@ -25,7 +24,7 @@ public class FakeTextToSpeechPort implements TextToSpeechPort {
     @Override
     public Audio synthesize(SpokenText text, VoiceId voiceId) {
         if (failing) {
-            throw new BusinessException(ErrorKind.UNAVAILABLE, ApiErrorCode.SPEECH_SYNTHESIS_FAILED,
+            throw new BusinessException(SpeechErrorCode.SPEECH_SYNTHESIS_FAILED,
                     "테스트용 synthesis 서비스가 실패했습니다.") {
             };
         }

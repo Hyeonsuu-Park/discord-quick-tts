@@ -4,13 +4,14 @@ import io.github.phs314.quicktts.api.QuickChatRequest;
 import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.api.VoiceChannelResponse;
 import io.github.phs314.quicktts.bot.config.OpenApiConfig;
+import io.github.phs314.quicktts.bot.shared.adapter.in.web.ApiErrorCodes;
+import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
+import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.speech.application.port.in.FindCurrentUserVoiceChannelUseCase;
 import io.github.phs314.quicktts.bot.speech.application.port.in.SpeakQuickChatUseCase;
 import io.github.phs314.quicktts.bot.speech.application.port.in.command.SpeakQuickChatCommand;
 import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannelDto;
 import io.github.phs314.quicktts.bot.speech.application.port.in.query.FindCurrentUserVoiceChannelQuery;
-import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
-import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,6 +46,7 @@ public class QuickChatController {
 
     private final SpeakQuickChatUseCase speakQuickChatUseCase;
     private final FindCurrentUserVoiceChannelUseCase findCurrentUserVoiceChannelUseCase;
+    private final ApiErrorCodes apiErrorCodes;
     private final MeterRegistry meterRegistry;
 
     @PostMapping(QuickTtsApi.QUICK_CHAT_PATH)
@@ -71,7 +73,7 @@ public class QuickChatController {
             error = NO_ERROR;
             return ResponseEntity.accepted().build();
         } catch (BusinessException e) {
-            error = e.code();
+            error = apiErrorCodes.of(e);
             throw e;
         } finally {
             stopSpeakTimer(sample, error);

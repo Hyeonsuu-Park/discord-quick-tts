@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.github.phs314.quicktts.api.ApiErrorCode;
+import io.github.phs314.quicktts.bot.guild.domain.GuildErrorCode;
 import io.github.phs314.quicktts.bot.guild.domain.NotBotOwnerException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import org.junit.jupiter.api.Test;
@@ -22,9 +22,9 @@ class BotOwnerTest {
     }
 
     @Test
-    void 봇_주인이_아니면_not_bot_owner_로_막는다() {
+    void 봇_주인이_아니면_NOT_BOT_OWNER_로_막는다() {
         assertThatThrownBy(() -> botOwner.authorize(SOMEONE))
                 .isInstanceOfSatisfying(NotBotOwnerException.class,
-                        e -> assertThat(e.code()).isEqualTo(ApiErrorCode.NOT_BOT_OWNER));
+                        e -> assertThat(e.code()).isEqualTo(GuildErrorCode.NOT_BOT_OWNER));
     }
 }

@@ -3,6 +3,7 @@ package io.github.phs314.quicktts.synthesis.adapter.in.web;
 import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.synthesis.domain.BusinessException;
 import io.github.phs314.quicktts.synthesis.domain.ErrorKind;
+import io.github.phs314.quicktts.synthesis.domain.SynthesisErrorCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -29,7 +30,7 @@ public class SynthesisExceptionHandler extends ResponseEntityExceptionHandler {
         if (e.kind() == ErrorKind.UNAVAILABLE) {
             log.warn("TTS 엔진이 실패했습니다.", e);
         }
-        return problem(statusOf(e.kind()), e.code(), e.getMessage());
+        return problem(statusOf(e.kind()), apiCodeOf(e.code()), e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
@@ -54,6 +55,14 @@ public class SynthesisExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
         problem.setProperty(ApiErrorCode.PROPERTY, code);
         return problem;
+    }
+
+    /** 공개 오류 코드. 오류 코드를 더하고 여기를 잊으면 컴파일되지 않는다 (ADR 0084). */
+    private static String apiCodeOf(SynthesisErrorCode code) {
+        return switch (code) {
+            case INVALID_VALUE -> ApiErrorCode.INVALID_VALUE;
+            case SPEECH_SYNTHESIS_FAILED -> ApiErrorCode.SPEECH_SYNTHESIS_FAILED;
+        };
     }
 
     static HttpStatus statusOf(ErrorKind kind) {

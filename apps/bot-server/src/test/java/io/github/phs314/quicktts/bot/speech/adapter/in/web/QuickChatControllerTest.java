@@ -21,6 +21,7 @@ import io.github.phs314.quicktts.bot.identity.application.port.in.MarkDeviceUsed
 import io.github.phs314.quicktts.bot.identity.application.port.in.dto.AuthenticatedDeviceDto;
 import io.github.phs314.quicktts.bot.identity.application.port.in.query.AuthenticateDeviceQuery;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceId;
+import io.github.phs314.quicktts.bot.shared.adapter.in.web.ApiErrorCodes;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
@@ -55,7 +56,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * 인증된 요청은 {@code Authorization: Bearer <기기 토큰>} 을 싣고, 그 토큰의 주인은 AUTHOR 다.
  */
 @WebMvcTest(QuickChatController.class)
-@Import({SecurityConfig.class, SimpleMeterRegistry.class})
+@Import({SecurityConfig.class, SimpleMeterRegistry.class, ApiErrorCodes.class, SpeechApiErrorCodeMapping.class})
 class QuickChatControllerTest {
 
     private static final DiscordUserId AUTHOR = new DiscordUserId(42L);
