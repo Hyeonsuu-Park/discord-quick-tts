@@ -3,7 +3,6 @@ package io.github.phs314.quicktts.synthesis.application.service;
 import io.github.phs314.quicktts.synthesis.application.port.in.GetVoicesUseCase;
 import io.github.phs314.quicktts.synthesis.application.port.in.dto.VoiceCatalogDto;
 import io.github.phs314.quicktts.synthesis.application.port.out.SpeechSynthesizerPort;
-import io.github.phs314.quicktts.synthesis.domain.vo.VoiceCatalog;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +14,6 @@ public class GetVoicesService implements GetVoicesUseCase {
 
     @Override
     public VoiceCatalogDto getVoices() {
-        return VoiceCatalogDto.from(new VoiceCatalog(speechSynthesizerPort.voices(), speechSynthesizerPort.defaultVoice()));
+        return VoiceCatalogDto.from(speechSynthesizerPort.getVoiceCatalog());
     }
 }

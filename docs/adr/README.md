@@ -75,7 +75,7 @@
 | ADR | 제목 | 상태 |
 | --- | --- | --- |
 | [0003](0003-value-objects-and-aggregates.md) | 값 객체는 domain/vo 의 record, 애그리거트는 식별자로 비교하는 class | 일부 대체됨 (ADR 0014) |
-| [0024](0024-rules-live-in-the-domain.md) | 데이터 상태로 정하는 규칙은 애그리거트와 값 객체에 둔다 | 일부 대체됨 (ADR 0032) |
+| [0024](0024-rules-live-in-the-domain.md) | 데이터 상태로 정하는 규칙은 애그리거트와 값 객체에 둔다 | 일부 대체됨 (ADR 0032, ADR 0085) |
 | [0052](0052-domain-model-tidy.md) | 도메인 모델을 작게 바로잡는다: 채널 ID, 화면용 채널 정보, 되살리기, 음성 배열, 허용 목록 확인 | 채택 |
 | [0081](0081-bot-owner-authorization.md) | 봇 주인인지는 BotOwner 값 객체가 정하고, 유스케이스들이 함께 쓰는 절차는 application/support 에 둔다 | 채택 |
 
@@ -135,7 +135,8 @@
 
 | ADR | 제목 | 상태 |
 | --- | --- | --- |
-| [0006](0006-free-tts-engines.md) | TTS 는 무료 비공식 엔진을 쓰고, 실패하면 Google 번역 목소리로 대신 읽는다 | 일부 대체됨 (ADR 0047) |
+| [0006](0006-free-tts-engines.md) | TTS 는 무료 비공식 엔진을 쓰고, 실패하면 Google 번역 목소리로 대신 읽는다 | 일부 대체됨 (ADR 0047, ADR 0085) |
+| [0085](0085-voice-fallback-in-domain-and-use-case.md) | 기본 목소리와 대신 읽을 목소리는 목소리 목록이 정하고, 대신 읽기는 유스케이스가 한다 | 채택 |
 | [0007](0007-first-come-voice-channel.md) | 같은 디스코드 서버에서는 먼저 쓰고 있는 음성 채널이 우선이다 | 일부 대체됨 (ADR 0013, ADR 0014) |
 | [0014](0014-bot-seat-aggregate.md) | 디스코드 서버별 봇 자리(BotSeat)를 speech 의 애그리거트로 둔다 | 일부 대체됨 (ADR 0043, ADR 0044) |
 | [0015](0015-guild-allowlist.md) | 봇이 머물 디스코드 서버를 허용 목록으로 정한다 (guild 컨텍스트) | 일부 대체됨 (ADR 0083) |
@@ -149,7 +150,7 @@
 
 | ADR | 제목 | 상태 |
 | --- | --- | --- |
-| [0036](0036-health-and-metrics-with-actuator.md) | 상태 확인과 지표는 Actuator 로 보고, 디스코드 연결과 TTS 를 거기에 더한다 | 일부 대체됨 (ADR 0046, ADR 0057) |
+| [0036](0036-health-and-metrics-with-actuator.md) | 상태 확인과 지표는 Actuator 로 보고, 디스코드 연결과 TTS 를 거기에 더한다 | 일부 대체됨 (ADR 0046, ADR 0057, ADR 0085) |
 | [0053](0053-quick-chat-speed-metrics.md) | 핵심 약속 "빠름" 을 quick chat 지표 두 개로 잰다 | 일부 대체됨 (ADR 0074) |
 | [0037](0037-cache-tts-results.md) | 엔진이 만든 음성은 스프링 캐시(Caffeine)로 기억한다 | 채택 |
 | [0055](0055-bot-server-container-image.md) | 봇 서버는 Dockerfile 하나로 컨테이너 이미지를 만든다 | 채택 |
@@ -166,7 +167,7 @@
 | [0067](0067-open-pc-server-with-cloudflare-tunnel.md) | 이 PC 에 띄운 서버는 Cloudflare Tunnel 로 인터넷에 연다 | 일부 대체됨 (ADR 0068, ADR 0069) |
 | [0068](0068-pc-deploy-with-compose-prod-override.md) | 이 PC 를 배포 서버로 쓸 때는 compose.prod.yaml 을 덮어써서 띄운다 | 채택 |
 | [0069](0069-rate-limits-and-speech-queue-cap.md) | 웹 API 는 사용자·IP 마다 1분 상한을 두고, 디스코드 서버마다 읽을 차례는 20개까지 받는다 | 채택 |
-| [0070](0070-timeout-budget-and-engine-circuit-breakers.md) | 시간 제한은 안쪽일수록 짧게 두고, TTS 엔진마다 차단기를 둔다 | 채택 |
+| [0070](0070-timeout-budget-and-engine-circuit-breakers.md) | 시간 제한은 안쪽일수록 짧게 두고, TTS 엔진마다 차단기를 둔다 | 일부 대체됨 (ADR 0085) |
 
 ### 데스크톱 클라이언트와 배포
 

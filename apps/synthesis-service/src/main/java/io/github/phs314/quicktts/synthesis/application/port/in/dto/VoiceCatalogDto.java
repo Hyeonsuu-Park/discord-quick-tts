@@ -1,7 +1,7 @@
 package io.github.phs314.quicktts.synthesis.application.port.in.dto;
 
-import io.github.phs314.quicktts.synthesis.domain.vo.VoiceId;
 import io.github.phs314.quicktts.synthesis.domain.vo.VoiceCatalog;
+import io.github.phs314.quicktts.synthesis.domain.vo.VoiceId;
 import java.util.List;
 
 /**
@@ -13,6 +13,6 @@ import java.util.List;
 public record VoiceCatalogDto(List<VoiceDto> voices, VoiceId defaultVoiceId) {
 
     public static VoiceCatalogDto from(VoiceCatalog catalog) {
-        return new VoiceCatalogDto(catalog.voices().stream().map(VoiceDto::from).toList(), catalog.defaultVoice());
+        return new VoiceCatalogDto(catalog.voices().stream().map(VoiceDto::from).toList(), catalog.defaultVoiceId());
     }
 }

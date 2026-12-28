@@ -7,6 +7,7 @@ import io.github.phs314.quicktts.synthesis.application.exception.SpeechSynthesis
 import io.github.phs314.quicktts.synthesis.domain.vo.Audio;
 import io.github.phs314.quicktts.synthesis.domain.vo.SpokenText;
 import io.github.phs314.quicktts.synthesis.domain.vo.Voice;
+import io.github.phs314.quicktts.synthesis.domain.vo.VoiceCatalog;
 import io.github.phs314.quicktts.synthesis.domain.vo.VoiceId;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -23,18 +24,12 @@ class SpeechSynthesizerAdapterTest {
     private final MeterRegistry meterRegistry = new SimpleMeterRegistry();
 
     @Test
-    void 엔진들의_목소리를_한_목록으로_내놓고_설정한_기본_목소리를_쓴다() {
-        SpeechSynthesizerAdapter synthesizer = synthesizer(new FakeEngine(EDGE, false), defaultVoice(EDGE.value()));
+    void 엔진들의_목소리를_한_목록으로_내놓고_설정한_기본_목소리와_Google_번역을_알려_준다() {
+        VoiceCatalog catalog = synthesizer(new FakeEngine(EDGE, false), defaultVoice(EDGE.value())).getVoiceCatalog();
 
-        assertThat(synthesizer.voices()).extracting(Voice::id).containsExactly(EDGE, GoogleTranslateEngine.VOICE_ID);
-        assertThat(synthesizer.defaultVoice()).isEqualTo(EDGE);
-    }
-
-    @Test
-    void 설정한_기본_목소리가_없으면_첫_목소리를_쓴다() {
-        SpeechSynthesizerAdapter synthesizer = synthesizer(new FakeEngine(EDGE, false), defaultVoice("edge:없는-목소리"));
-
-        assertThat(synthesizer.defaultVoice()).isEqualTo(EDGE);
+        assertThat(catalog.voices()).extracting(Voice::id).containsExactly(EDGE, GoogleTranslateEngine.VOICE_ID);
+        assertThat(catalog.defaultVoiceId()).isEqualTo(EDGE);
+        assertThat(catalog.fallbackFor(EDGE)).contains(GoogleTranslateEngine.VOICE_ID);
     }
 
     @Test
@@ -44,11 +39,13 @@ class SpeechSynthesizerAdapterTest {
         assertThat(text(synthesizer.synthesize(HELLO, EDGE))).isEqualTo(EDGE.value() + ":안녕");
     }
 
+    /** 대신 읽을지는 유스케이스가 정한다 (ADR 0085). */
     @Test
-    void 고른_엔진이_실패하면_Google_번역_목소리로_대신_읽는다() {
+    void 엔진이_실패하면_다른_엔진으로_읽지_않고_실패를_센다() {
         SpeechSynthesizerAdapter synthesizer = synthesizer(new FakeEngine(EDGE, true), defaultVoice(EDGE.value()));
 
-        assertThat(text(synthesizer.synthesize(HELLO, EDGE))).isEqualTo(GoogleTranslateEngine.VOICE_ID.value() + ":안녕");
+        assertThatThrownBy(() -> synthesizer.synthesize(HELLO, EDGE)).isInstanceOf(SpeechSynthesisException.class);
+        assertThat(synthesisCount(EDGE, "failure")).isEqualTo(1);
     }
 
     @Test
@@ -58,19 +55,6 @@ class SpeechSynthesizerAdapterTest {
         synthesizer.synthesize(HELLO, EDGE);
 
         assertThat(synthesisCount(EDGE, "success")).isEqualTo(1);
-        assertThat(meterRegistry.find(SpeechSynthesizerAdapter.FALLBACK_METRIC).counter()).isNull();
-    }
-
-    @Test
-    void 대신_읽으면_실패와_대신_읽은_횟수를_센다() {
-        SpeechSynthesizerAdapter synthesizer = synthesizer(new FakeEngine(EDGE, true), defaultVoice(EDGE.value()));
-
-        synthesizer.synthesize(HELLO, EDGE);
-
-        assertThat(synthesisCount(EDGE, "failure")).isEqualTo(1);
-        assertThat(synthesisCount(GoogleTranslateEngine.VOICE_ID, "success")).isEqualTo(1);
-        assertThat(meterRegistry.get(SpeechSynthesizerAdapter.FALLBACK_METRIC)
-                .tag("voice", EDGE.value()).counter().count()).isEqualTo(1);
     }
 
     @Test

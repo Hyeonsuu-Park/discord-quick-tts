@@ -27,6 +27,7 @@ class ArchitectureTest {
             .applicationServices("..synthesis.application..")
             .adapter("web", "..synthesis.adapter.in.web..")
             .adapter("tts", "..synthesis.adapter.out.tts..")
+            .adapter("metrics", "..synthesis.adapter.out.metrics..")
             .withOptionalLayers(true);
 
     /** 이 서비스는 다른 앱(봇 서버, 데스크톱 앱)의 코드를 모른다. 봇 서버와는 웹 API 약속으로만 이어진다. */

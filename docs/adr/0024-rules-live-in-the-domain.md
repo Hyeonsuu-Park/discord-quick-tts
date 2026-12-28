@@ -2,6 +2,7 @@
 
 - 상태: 일부 대체됨
   - 도메인 예외 자리 규칙은 리뷰로 지킴 → ADR 0032
+  - 기본 목소리와 대신 읽을 목소리 정하기를 어댑터에서 도메인으로 → ADR 0085
 - 날짜: 2026-10-16
 
 애그리거트와 값 객체가 있었지만, 몇몇 규칙은 그 밖에 있었습니다. "내 기기만 해제할 수 있다"는 SQL 의 `where ... and discord_user_id = :owner` 에, "만료된 연결 코드는 못 쓴다"는 서비스의 `filter` 에 있었습니다. "허용 목록에 없는 디스코드 서버에서는 나간다"는 `EnforceGuildAllowlistService` 와 `ManageGuildAllowlistService` 두 서비스에 같은 조건으로 따로 적혀 있었습니다.

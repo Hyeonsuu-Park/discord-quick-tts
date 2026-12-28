@@ -75,14 +75,23 @@ class SynthesisApiIntegrationTest {
     void 목소리_목록과_기본_목소리를_받는다() {
         VoiceCatalogResponse catalog = client.getVoices();
 
-        assertThat(catalog.voices()).containsExactly(
-                new VoiceResponse("fake:sunhi", "선희"), new VoiceResponse("fake:injoon", "인준"));
+        assertThat(catalog.voices()).containsExactly(new VoiceResponse("fake:sunhi", "선희"),
+                new VoiceResponse("fake:injoon", "인준"), new VoiceResponse("fake:google", "구글"));
         assertThat(catalog.defaultVoiceId()).isEqualTo("fake:sunhi");
     }
 
     @Test
-    void 엔진이_실패하면_502_와_speech_synthesis_failed() {
-        TTS.failing(true);
+    void 고른_목소리로_읽지_못하면_대신_읽은_음성을_받는다() {
+        TTS.failing(FakeSpeechSynthesizerPort.SUNHI);
+
+        ResponseEntity<byte[]> response = client.synthesize(new SynthesizeRequest("안녕", "fake:sunhi"));
+
+        assertThat(new String(response.getBody(), StandardCharsets.UTF_8)).isEqualTo("fake:google:안녕");
+    }
+
+    @Test
+    void 대신_읽을_목소리까지_실패하면_502_와_speech_synthesis_failed() {
+        TTS.failing(FakeSpeechSynthesizerPort.SUNHI, FakeSpeechSynthesizerPort.GOOGLE);
 
         assertThatThrownBy(() -> client.synthesize(new SynthesizeRequest("안녕", "fake:sunhi")))
                 .isInstanceOfSatisfying(HttpServerErrorException.class, e -> {

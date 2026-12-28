@@ -35,7 +35,7 @@ interface TtsEngine {
 
     /**
      * 엔진 호출을 그 엔진의 차단기로 감싼다(ADR 0070). 차단기가 열려 있으면 부르지 않고 바로 실패해서
-     * {@link SpeechSynthesizerAdapter} 가 곧바로 다른 엔진으로 읽게 한다.
+     * 유스케이스가 곧바로 다른 목소리로 대신 읽게 한다.
      * 캐시 프록시 안쪽에서 불리므로 캐시에서 꺼낸 음성은 차단기의 성공으로 세지 않는다.
      */
     static Audio throughCircuitBreaker(CircuitBreaker circuitBreaker, String engineName, Supplier<Audio> call) {
