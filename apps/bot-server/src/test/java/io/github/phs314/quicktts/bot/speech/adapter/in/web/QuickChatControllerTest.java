@@ -120,12 +120,13 @@ class QuickChatControllerTest {
         assertThat(speakTimerCount("failure", ApiErrorCode.AUTHOR_NOT_IN_VOICE_CHANNEL)).isEqualTo(1);
     }
 
+    /** 알림 규칙(deploy/monitoring/alerts.yml)이 찾는 값이라 상수가 아니라 글자로 고정한다 (ADR 0074). */
     @Test
-    void 예상하지_못한_실패는_unexpected_로_잰다() throws Exception {
+    void 예상하지_못한_실패는_unexpected_failure_로_잰다() throws Exception {
         willThrow(new IllegalStateException("고장")).given(speak).speak(any());
         sendQuickChat("안녕").andExpect(status().isInternalServerError());
 
-        assertThat(speakTimerCount("failure", QuickChatController.UNEXPECTED_ERROR)).isEqualTo(1);
+        assertThat(speakTimerCount("failure", "unexpected-failure")).isEqualTo(1);
     }
 
     @Test

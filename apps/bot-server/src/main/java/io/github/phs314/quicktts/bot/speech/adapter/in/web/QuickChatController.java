@@ -1,5 +1,6 @@
 package io.github.phs314.quicktts.bot.speech.adapter.in.web;
 
+import io.github.phs314.quicktts.api.ApiErrorCode;
 import io.github.phs314.quicktts.api.QuickChatRequest;
 import io.github.phs314.quicktts.api.QuickTtsApi;
 import io.github.phs314.quicktts.api.VoiceChannelResponse;
@@ -41,8 +42,11 @@ public class QuickChatController {
     static final String SPEAK_METRIC = "quicktts.quickchat.speak";
     /** 실패하지 않았을 때의 {@code error} 태그 값. */
     static final String NO_ERROR = "none";
-    /** {@link BusinessException} 이 아닌, 예상하지 못한 실패의 {@code error} 태그 값. */
-    static final String UNEXPECTED_ERROR = "unexpected";
+    /**
+     * {@link BusinessException} 이 아닌, 예상하지 못한 실패의 {@code error} 태그 값. 응답에 싣는 코드와 같다.
+     * 알림 규칙({@code deploy/monitoring/alerts.yml})이 이 값을 찾는다 (ADR 0074).
+     */
+    static final String UNEXPECTED_ERROR = ApiErrorCode.UNEXPECTED_FAILURE;
 
     private final SpeakQuickChatUseCase speakQuickChatUseCase;
     private final FindCurrentUserVoiceChannelUseCase findCurrentUserVoiceChannelUseCase;
