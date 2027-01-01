@@ -9,8 +9,8 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import org.springframework.stereotype.Component;
 
 /**
- * 봇이 디스코드 서버에서 나갔다는 소식을 봇 음성 상태에 알린다. 허용 목록에서 빠졌거나 관리자가 봇을 내보낸 경우다.
- * 이때 디스코드는 봇의 음성 채널 소식을 따로 보내지 않아서 {@link VoiceStateListener} 로는 알 수 없다.
+ * 봇이 디스코드 서버에서 나갈 때 디스코드는 봇의 음성 채널 소식을 따로 보내지 않아서
+ * {@link VoiceStateListener} 로는 알 수 없다.
  */
 @Component
 @RequiredArgsConstructor

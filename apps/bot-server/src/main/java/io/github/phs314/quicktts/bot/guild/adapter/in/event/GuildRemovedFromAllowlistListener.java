@@ -8,8 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * 디스코드 서버를 허용 목록에서 뺀 트랜잭션이 커밋되면 봇을 그 서버에서 내보낸다.
- * 나가기는 되돌릴 수 없어서 트랜잭션 밖에서 한다.
+ * 나가기는 되돌릴 수 없어서 목록에서 뺀 트랜잭션이 커밋된 뒤에 한다.
  */
 @Component
 @RequiredArgsConstructor

@@ -32,9 +32,7 @@ import net.dv8tion.jda.api.sharding.ShardManager;
 import org.springframework.stereotype.Component;
 
 /**
- * 디스코드 {@code /허용목록} 명령. 봇 주인이 봇을 들일 디스코드 서버를 넣고 빼고 본다.
- * 디스코드 서버 관리자에게만 보이게 등록하고, 봇 주인인지는 유스케이스가 한 번 더 가린다.
- * 봇과의 개인 메시지에서도 쓸 수 있다.
+ * 디스코드 서버 관리자에게만 보이게 등록하지만, 봇 주인인지는 유스케이스가 한 번 더 가린다.
  */
 @Component
 @RequiredArgsConstructor
@@ -114,7 +112,6 @@ public class AllowlistCommandListener extends ListenerAdapter implements Discord
         return result + "\n이 링크로 초대하면 돼요: " + inviteUrl(shard, guildId);
     }
 
-    /** 봇이 그 서버에서 나가는 일은 목록에서 빼는 트랜잭션이 커밋된 뒤에 이벤트로 일어난다. */
     private String remove(DiscordUserId requester, GuildId guildId) {
         String name = guildName(guildId);
         boolean removed = removeFromAllowlistUseCase.remove(new RemoveFromAllowlistCommand(requester, guildId));
@@ -143,7 +140,6 @@ public class AllowlistCommandListener extends ListenerAdapter implements Discord
         return guild != null ? guild.getName() : "봇이 아직 없는 서버 " + guildId.value();
     }
 
-    /** 그 디스코드 서버가 미리 골라진 봇 초대 링크. 앱 ID 는 어느 샤드에서 봐도 같다. */
     private static String inviteUrl(JDA shard, GuildId guildId) {
         return "https://discord.com/oauth2/authorize?client_id=" + shard.getSelfUser().getApplicationId()
                 + "&scope=bot+applications.commands&permissions=" + INVITE_PERMISSIONS

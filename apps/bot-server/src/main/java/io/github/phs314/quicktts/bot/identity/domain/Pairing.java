@@ -6,9 +6,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * 연결 코드를 발급받은 사용자와 만료 시각. 한 번 쓰면 사라진다. 같은 발급인지는 {@link #code()} 로만 가린다.
- */
 public class Pairing {
 
     public static final Duration VALID_FOR = Duration.ofMinutes(5);
@@ -27,14 +24,11 @@ public class Pairing {
         return new Pairing(PairingCode.generate(), userId, now.plus(VALID_FOR));
     }
 
-    /** 저장소에서 읽어 온 연결을 되살릴 때 쓴다. 새로 발급할 때는 {@link #issue} 를 쓴다. */
     public static Pairing restore(PairingCode code, DiscordUserId userId, Instant expiresAt) {
         return new Pairing(code, userId, expiresAt);
     }
 
     /**
-     * 연결 코드를 써서 이 코드를 받은 사용자를 돌려준다.
-     *
      * @throws InvalidPairingCodeException 코드가 만료됐을 때
      */
     public DiscordUserId redeem(Instant now) {

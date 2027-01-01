@@ -10,9 +10,6 @@ import io.github.phs314.quicktts.bot.speech.application.port.out.UserVoicePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/**
- * settings 에 사용자 설정을 물어 읽을 목소리를 꺼낸다.
- */
 @Component
 @RequiredArgsConstructor
 public class UserVoiceSettingsAdapter implements UserVoicePort {

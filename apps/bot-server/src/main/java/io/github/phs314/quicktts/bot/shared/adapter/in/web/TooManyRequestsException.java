@@ -3,7 +3,6 @@ package io.github.phs314.quicktts.bot.shared.adapter.in.web;
 import io.github.phs314.quicktts.api.ApiErrorCode;
 import org.springframework.http.HttpStatus;
 
-/** 사용량 제한을 넘은 요청. 웹 공통 예외 처리가 429 로 바꾼다. */
 class TooManyRequestsException extends ApiException {
 
     TooManyRequestsException(long retryAfterSeconds) {

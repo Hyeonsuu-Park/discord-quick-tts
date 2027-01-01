@@ -25,10 +25,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * {@code Authorization: Bearer <기기 토큰>} 으로 그 PC 를 연결한 디스코드 사용자를 알아내 스프링 시큐리티에 알린다.
- * 사용자는 {@link DiscordUserId} 로 실어서, 컨트롤러는 {@code @AuthenticationPrincipal DiscordUserId} 로 받는다.
  * 토큰이 없거나 틀리면 아무것도 싣지 않고 넘긴다. 막는 일은 보안 설정의 경로 규칙이 한다.
- * 인증(조회)과 마지막 사용 시각 적기(명령)는 다른 유스케이스다. 적을 때가 됐을 때만 적고, 적지 못해도 요청은 막지 않는다.
  */
 @RequiredArgsConstructor
 public class DeviceTokenAuthenticationFilter extends OncePerRequestFilter {

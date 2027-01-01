@@ -5,9 +5,6 @@ import com.sedmelluq.discord.lavaplayer.track.playback.MutableAudioFrame;
 import java.nio.ByteBuffer;
 import net.dv8tion.jda.api.audio.AudioSendHandler;
 
-/**
- * LavaPlayer 가 만든 Opus 프레임을 JDA 음성 연결로 넘긴다.
- */
 class AudioPlayerSendHandler implements AudioSendHandler {
 
     private final AudioPlayer player;

@@ -10,8 +10,8 @@ import net.dv8tion.jda.api.sharding.ShardManager;
 import org.springframework.stereotype.Component;
 
 /**
- * 봇 주인은 Discord Developer Portal 에서 이 봇 앱을 만든 사람이다. 앱이 팀 소유면 팀 주인이다.
- * 봇 서버가 켜질 때 디스코드에서 한 번 받아 와 기억한다. 슬래시 명령을 받는 스레드에서 디스코드를 기다리지 않게 하려는 것이다.
+ * 앱이 팀 소유면 팀 주인이 봇 주인이다.
+ * 슬래시 명령을 받는 스레드에서 디스코드를 기다리지 않게, 봇 서버가 켜질 때 한 번 받아 와 기억한다.
  */
 @Component
 @RequiredArgsConstructor

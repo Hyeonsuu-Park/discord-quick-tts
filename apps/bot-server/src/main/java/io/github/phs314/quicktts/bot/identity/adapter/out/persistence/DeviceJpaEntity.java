@@ -10,9 +10,6 @@ import jakarta.persistence.Transient;
 import java.time.Instant;
 import org.springframework.data.domain.Persistable;
 
-/**
- * {@code device} 테이블의 한 줄. 도메인의 {@code Device} 와 따로 두고 {@link DevicePersistenceMapper} 가 옮긴다.
- */
 @Entity
 @Table(name = "device")
 class DeviceJpaEntity implements Persistable<String> {

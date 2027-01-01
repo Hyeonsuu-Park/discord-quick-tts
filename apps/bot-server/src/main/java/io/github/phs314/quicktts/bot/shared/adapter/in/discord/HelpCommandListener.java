@@ -8,7 +8,6 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import org.springframework.stereotype.Component;
 
 /**
- * 디스코드 {@code /도움말} 명령. 처음 쓰는 사람이 혼자 시작할 수 있게 시작 순서와 명령 목록을 명령을 친 사람에게만 보여 준다.
  * 어느 컨텍스트의 규칙도 쓰지 않는 고정 안내라서 입력 포트 없이 공유 어댑터에 둔다.
  */
 @Component

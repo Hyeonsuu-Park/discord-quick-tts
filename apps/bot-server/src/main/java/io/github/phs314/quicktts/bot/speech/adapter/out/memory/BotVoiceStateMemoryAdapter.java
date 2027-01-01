@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 import org.springframework.stereotype.Component;
 
 /**
- * 봇 음성 상태를 메모리에 둔다. 봇 서버가 다시 켜지면 봇도 음성 채널에서 나가 있으므로 모두 채널 없음에서 시작하면 된다.
+ * 봇 서버가 다시 켜지면 봇도 음성 채널에서 나가 있으므로 메모리에만 둔다.
  * 채널이 없는 상태는 지워서, 봇이 들어갔다 나간 디스코드 서버가 늘어도 메모리에 쌓이지 않는다.
  */
 @Component
@@ -37,7 +37,6 @@ public class BotVoiceStateMemoryAdapter implements BotVoiceStatePort {
         }
     }
 
-    /** 그 디스코드 서버의 상태를 기억하고 있는지. 채널이 없는 상태는 기억하지 않는다. */
     boolean remembers(GuildId guildId) {
         return states.containsKey(guildId);
     }

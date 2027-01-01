@@ -7,9 +7,6 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/**
- * 사용자 설정을 {@code user_settings} 테이블에 저장한다. 스키마는 {@code db/migration} 에 있다.
- */
 @Component
 @RequiredArgsConstructor
 public class UserSettingsPersistenceAdapter implements UserSettingsPort {

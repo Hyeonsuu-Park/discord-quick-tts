@@ -6,7 +6,6 @@ import java.util.Locale;
 import java.util.random.RandomGenerator;
 
 /**
- * 디스코드의 {@code /연결} 명령으로 받아 클라이언트에 한 번 입력하는 일회용 연결 코드.
  * 헷갈리는 글자(0, O, 1, I, L)를 뺀 8자리를 {@code ABCD-EFGH} 모양으로 보여 준다.
  */
 public record PairingCode(String value) {
@@ -34,12 +33,10 @@ public record PairingCode(String value) {
         return new PairingCode(code.toString());
     }
 
-    /** 사용자에게 보여 줄 모양. */
     public String display() {
         return value.substring(0, LENGTH / 2) + "-" + value.substring(LENGTH / 2);
     }
 
-    /** 사용자가 붙여 넣은 값의 공백, 하이픈, 대소문자 차이를 없앤다. */
     private static String normalize(String raw) {
         return raw.replaceAll("[\\s-]", "").toUpperCase(Locale.ROOT);
     }

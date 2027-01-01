@@ -20,9 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 데스크톱 클라이언트가 연결 코드를 내고 기기 토큰을 받아 가는 곳.
- */
 @Tag(name = "기기", description = "PC 를 디스코드 사용자에게 연결")
 @RestController
 @RequiredArgsConstructor

@@ -5,9 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * {@code user_settings} 테이블의 한 줄. {@link UserSettingsPersistenceMapper} 가 도메인과 옮긴다.
- */
 @Entity
 @Table(name = "user_settings")
 class UserSettingsJpaEntity {

@@ -21,14 +21,9 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * 웹 API 문서(OpenAPI)의 머리말과 인증 방식. 경로와 요청·응답 모양은 springdoc 이 컨트롤러에서 읽는다.
- * 문서는 {@code /v3/api-docs}, 화면은 {@code /swagger-ui.html} 이다.
- */
 @Configuration
 public class OpenApiConfig {
 
-    /** 기기 토큰을 {@code Authorization: Bearer ...} 로 싣는 인증. 따로 표시한 곳 말고는 모든 API 가 쓴다. */
     public static final String DEVICE_TOKEN = "deviceToken";
 
     /** 오류 응답(ProblemDetail, RFC 9457) 모양. 컨트롤러의 오류 응답이 {@code #/components/schemas/Problem} 으로 가리킨다. */

@@ -4,9 +4,6 @@ import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 
-/**
- * 문장을 보낸 사용자가 봇이 있는 서버의 음성 채널에 들어가 있지 않을 때 던진다.
- */
 public class AuthorNotInVoiceChannelException extends BusinessException {
 
     public AuthorNotInVoiceChannelException(DiscordUserId author) {

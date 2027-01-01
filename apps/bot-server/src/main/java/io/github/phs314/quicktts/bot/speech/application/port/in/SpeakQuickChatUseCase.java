@@ -2,9 +2,6 @@ package io.github.phs314.quicktts.bot.speech.application.port.in;
 
 import io.github.phs314.quicktts.bot.speech.application.port.in.command.SpeakQuickChatCommand;
 
-/**
- * quick chat 문장을 보낸 사용자가 있는 음성 채널에서 읽어 준다.
- */
 public interface SpeakQuickChatUseCase {
 
     /**

@@ -19,7 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * JDA 로 봇이 들어가 있는 디스코드 서버를 보고, 안내 메시지를 남긴 뒤 나간다.
  * 디스코드 이벤트 스레드에서도 불리므로 디스코드의 답을 기다리며 스레드를 막지 않는다.
  */
 @Component

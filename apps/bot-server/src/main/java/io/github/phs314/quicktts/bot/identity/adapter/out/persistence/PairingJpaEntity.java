@@ -10,9 +10,6 @@ import jakarta.persistence.Transient;
 import java.time.Instant;
 import org.springframework.data.domain.Persistable;
 
-/**
- * {@code pairing} 테이블의 한 줄. 도메인의 {@code Pairing} 과 따로 두고 {@link PairingPersistenceMapper} 가 옮긴다.
- */
 @Entity
 @Table(name = "pairing")
 class PairingJpaEntity implements Persistable<String> {

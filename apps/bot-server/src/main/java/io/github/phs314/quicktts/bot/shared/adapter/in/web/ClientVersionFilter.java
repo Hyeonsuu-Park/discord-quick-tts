@@ -13,13 +13,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 나눠 준 데스크톱 앱의 판을 다룬다.
- * <ul>
- *   <li>{@code /api} 응답마다 이 서버가 받쳐 주는 가장 낮은 앱 판을 {@link QuickTtsApi#MINIMUM_CLIENT_VERSION_HEADER} 로 알린다.
- *       인증 전에 붙이므로 401, 429 응답에도 붙는다.</li>
- *   <li>앱이 {@code User-Agent: QuickTTS/1.2.3} 으로 보낸 판을 {@code quicktts.client.requests{version}} 으로 센다.
- *       최소 판을 올리기 전에 아직 옛 판을 쓰는 사람이 얼마나 되는지 본다.</li>
- * </ul>
+ * 최소 앱 판은 인증 전에 붙이므로 401, 429 응답에도 붙는다.
+ * 앱 판별 요청 수는 최소 판을 올리기 전에 아직 옛 판을 쓰는 사람이 얼마나 되는지 보려고 센다.
  */
 public class ClientVersionFilter extends OncePerRequestFilter {
 

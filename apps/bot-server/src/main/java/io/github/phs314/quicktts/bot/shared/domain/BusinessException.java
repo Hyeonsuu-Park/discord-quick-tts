@@ -23,7 +23,6 @@ public abstract class BusinessException extends RuntimeException {
         return code.kind();
     }
 
-    /** 도메인의 오류 코드. 클라이언트에 보낼 공개 오류 코드는 웹 어댑터가 이것으로 고른다. */
     public ErrorCode code() {
         return code;
     }

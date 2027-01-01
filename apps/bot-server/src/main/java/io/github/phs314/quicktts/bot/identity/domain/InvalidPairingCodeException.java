@@ -2,9 +2,6 @@ package io.github.phs314.quicktts.bot.identity.domain;
 
 import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
 
-/**
- * 없는 연결 코드이거나 만료된 연결 코드일 때 던진다.
- */
 public class InvalidPairingCodeException extends BusinessException {
 
     public InvalidPairingCodeException() {

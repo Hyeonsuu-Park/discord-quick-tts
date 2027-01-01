@@ -29,22 +29,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * 데스크톱 클라이언트가 보내는 quick chat 요청과 "어느 채널에서 읽힐지" 조회를 받는 인바운드 어댑터.
- * 보낸 사람은 기기 토큰 인증이 알아낸 디스코드 사용자로 받는다.
- * quick chat 을 받고 재생 순서에 넣기까지 걸린 시간을 {@value #SPEAK_METRIC} 지표로 잰다.
- */
 @Tag(name = "quick chat", description = "문장 보내기와 읽힐 채널 묻기")
 @RestController
 @RequiredArgsConstructor
 public class QuickChatController {
 
     static final String SPEAK_METRIC = "quicktts.quickchat.speak";
-    /** 실패하지 않았을 때의 {@code error} 태그 값. */
     static final String NO_ERROR = "none";
     /**
-     * {@link BusinessException} 이 아닌, 예상하지 못한 실패의 {@code error} 태그 값. 응답에 싣는 코드와 같다.
-     * 알림 규칙({@code deploy/monitoring/alerts.yml})이 이 값을 찾는다.
+     * 응답에 싣는 코드와 같다. 알림 규칙({@code deploy/monitoring/alerts.yml})이 이 값을 찾는다.
      */
     static final String UNEXPECTED_ERROR = ApiErrorCode.UNEXPECTED_FAILURE;
 
@@ -100,10 +93,6 @@ public class QuickChatController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * 결과(success, failure)와 오류 코드({@code ApiErrorCode} 값, 성공이면 none)별로 센다.
-     * "빠름" 은 success 만 보면 되고, 실패가 무엇 때문인지는 error 로 본다.
-     */
     private void stopSpeakTimer(Timer.Sample sample, String error) {
         String outcome = NO_ERROR.equals(error) ? "success" : "failure";
         sample.stop(meterRegistry.timer(SPEAK_METRIC, "outcome", outcome, "error", error));

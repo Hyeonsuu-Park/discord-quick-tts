@@ -4,9 +4,6 @@ import io.github.phs314.quicktts.bot.speech.domain.BotVoiceState;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.util.function.Consumer;
 
-/**
- * 디스코드 서버마다 봇 음성 상태를 기억한다.
- */
 public interface BotVoiceStatePort {
 
     /**

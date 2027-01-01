@@ -10,10 +10,6 @@ import jakarta.persistence.Transient;
 import java.time.Instant;
 import org.springframework.data.domain.Persistable;
 
-/**
- * {@code allowed_guild} 테이블의 한 줄. 도메인의 {@code AllowedGuild} 와 따로 두고
- * {@link AllowedGuildPersistenceMapper} 가 옮긴다.
- */
 @Entity
 @Table(name = "allowed_guild")
 class AllowedGuildJpaEntity implements Persistable<Long> {

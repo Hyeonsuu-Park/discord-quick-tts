@@ -12,9 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 
-/**
- * synthesis 서비스에 다듬은 문장을 보내 음성을 받아 온다.
- */
 @Component
 @RequiredArgsConstructor
 public class TextToSpeechSynthesisAdapter implements TextToSpeechPort {

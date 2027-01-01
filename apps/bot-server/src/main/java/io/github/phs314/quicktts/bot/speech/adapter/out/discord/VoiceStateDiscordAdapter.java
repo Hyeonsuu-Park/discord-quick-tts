@@ -16,9 +16,6 @@ import net.dv8tion.jda.api.entities.channel.middleman.AudioChannel;
 import net.dv8tion.jda.api.sharding.ShardManager;
 import org.springframework.stereotype.Component;
 
-/**
- * 봇이 들어가 있는 디스코드 서버들의 음성 상태 캐시에서 사용자가 있는 음성 채널과 채널에 남은 사람을 본다.
- */
 @Component
 @RequiredArgsConstructor
 public class VoiceStateDiscordAdapter implements VoiceStatePort {

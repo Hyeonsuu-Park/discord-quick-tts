@@ -13,7 +13,6 @@ import io.github.phs314.quicktts.bot.speech.application.exception.BotCannotJoinV
 import io.github.phs314.quicktts.bot.speech.application.exception.UnplayableAudioException;
 import io.github.phs314.quicktts.bot.speech.application.port.out.SpeechPlayerPort;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
-import io.github.phs314.quicktts.bot.speech.domain.vo.ChannelId;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -28,11 +27,6 @@ import net.dv8tion.jda.api.managers.AudioManager;
 import net.dv8tion.jda.api.sharding.ShardManager;
 import org.springframework.stereotype.Component;
 
-/**
- * 디스코드 음성 채널에 들어가고 나가며, 음성 바이트를 메모리에서 바로 LavaPlayer 트랙으로 만들어 재생한다.
- * 파일을 거치지 않으므로 트랙은 부른 자리에서 바로 재생 순서에 들어간다.
- * 순서에 들어온 문장이 앞 문장을 기다린 시간을 {@value #QUEUE_WAIT_METRIC} 지표로 잰다.
- */
 @Component
 public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
 
@@ -51,7 +45,6 @@ public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
         this.queueWaitTimer = meterRegistry.timer(QUEUE_WAIT_METRIC);
     }
 
-    /** 봇 서버가 꺼질 때 LavaPlayer 의 재생 스레드를 멈춘다. */
     @PreDestroy
     void shutdown() {
         playerManager.shutdown();
@@ -82,9 +75,6 @@ public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
         }
     }
 
-    /**
-     * @throws UnplayableAudioException 음성 바이트가 LavaPlayer 가 읽을 수 있는 형식이 아닐 때
-     */
     @Override
     public void play(GuildId guildId, Audio audio) {
         queueOf(guildId).enqueue(toTrack(audio));
@@ -120,7 +110,6 @@ public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
     }
 
     /**
-     * 음성 바이트의 형식(mp3 등)을 알아내 그 형식의 트랙을 만든다. LavaPlayer 의 파일 소스가 하는 일과 같고 스트림만 메모리다.
      * 형식을 알아낼 때 스트림을 앞에서부터 읽으므로 재생에는 새 스트림을 준다.
      */
     static AudioTrack toTrack(Audio audio) {

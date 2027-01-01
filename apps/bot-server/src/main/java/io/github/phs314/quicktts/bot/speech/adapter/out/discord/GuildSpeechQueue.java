@@ -61,13 +61,12 @@ class GuildSpeechQueue extends AudioEventAdapter {
         startNextIfIdle();
     }
 
-    /** 읽고 있던 문장을 끊고 기다리던 문장도 모두 버린다. */
     synchronized void clear() {
         pending.clear();
         player.stopTrack();
     }
 
-    /** 기다리던 문장을 버리고 플레이어를 없앤다. 그 뒤로는 이 큐를 쓰지 않는다. */
+    /** 그 뒤로는 이 큐를 쓰지 않는다. */
     synchronized void destroy() {
         pending.clear();
         player.destroy();
@@ -88,7 +87,6 @@ class GuildSpeechQueue extends AudioEventAdapter {
         }
     }
 
-    /** 재생 중인 문장이 없으면 가장 먼저 온 문장을 튼다. 재생 중이면 그 문장이 끝난 뒤에 다시 불린다. */
     private synchronized void startNextIfIdle() {
         AudioTrack next = pending.peek();
         if (next != null && player.startTrack(next, true)) {

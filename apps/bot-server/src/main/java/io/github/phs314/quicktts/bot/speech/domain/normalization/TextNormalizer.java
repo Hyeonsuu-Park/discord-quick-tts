@@ -8,9 +8,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 보낸 문장을 소리 내 읽기 좋은 글로 바꾸는 읽기 다듬기(text normalization) 규칙.
  * 링크는 "링크를 보냈어요" 로 바꾸고, 이모지는 지우고, ㅋ·ㅎ·ㅇ·ㄴ·ㄱ 는 키·히·이응·니은·고 로 읽는다.
- * 그 밖의 글자는 그대로 둔다. 저장하는 것 없이 글만 바꾸는 도메인 서비스다.
+ * 그 밖의 글자는 그대로 둔다.
  */
 public final class TextNormalizer {
 

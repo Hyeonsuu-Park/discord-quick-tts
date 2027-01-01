@@ -24,10 +24,6 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import org.springframework.stereotype.Component;
 
-/**
- * 디스코드 {@code /연결해제} 명령. 내게 연결된 PC 목록을 메뉴로 보여 주고, 고른 PC 의 연결을 끊는다.
- * 해제된 PC 의 클라이언트는 다음 전송 때 연결 코드를 다시 묻는다.
- */
 @Component
 @RequiredArgsConstructor
 public class UnlinkCommandListener extends ListenerAdapter implements DiscordSlashCommand {
@@ -101,7 +97,6 @@ public class UnlinkCommandListener extends ListenerAdapter implements DiscordSla
         return new DiscordUserId(discordUserId);
     }
 
-    /** 메뉴 항목 아래 작은 글씨. 오래 안 쓴 PC 를 골라 끊을 수 있게 마지막 사용 날짜를 함께 보여 준다. */
     private static String describe(DeviceDto device) {
         String registered = REGISTERED_AT.format(device.registeredAt());
         return device.lastUsedAt()

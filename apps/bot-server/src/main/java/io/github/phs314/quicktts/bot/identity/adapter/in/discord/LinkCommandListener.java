@@ -14,7 +14,6 @@ import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import org.springframework.stereotype.Component;
 
 /**
- * 디스코드 {@code /연결} 명령. 명령을 친 사람에게만 보이는 연결 코드를 보내 준다.
  * 누가 쳤는지는 디스코드가 보증하므로 사용자가 자기 ID 를 직접 입력할 필요가 없다.
  */
 @Component

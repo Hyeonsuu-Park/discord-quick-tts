@@ -15,12 +15,9 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 감사 기록을 로거 {@value #LOGGER} 에 한 줄로 남긴다.
  * 한 줄은 {@code audit event=<사건> outcome=<결과> actor=<행위자> <키>=<값> ... ip=<IP>} 모양이라
- * {@code grep "audit event="} 로 모아 본다. 같은 키와 값을 SLF4J 키-값으로도 붙여서, JSON 로그로 바꾸면 그대로 필드가 된다.
- * <p>
- * 보낸 곳 IP 는 웹 요청을 받은 필터가 MDC 에 실어 둔 것을 붙인다. 성공한 일은 트랜잭션 안이면 커밋된 뒤에 남겨서,
- * 롤백된 일이 감사 로그에 성공으로 남지 않게 한다.
+ * {@code grep "audit event="} 로 모아 본다.
+ * 성공한 일은 트랜잭션 안이면 커밋된 뒤에 남겨서, 롤백된 일이 감사 로그에 성공으로 남지 않게 한다.
  */
 @Component
 public class AuditLogAdapter implements AuditPort {

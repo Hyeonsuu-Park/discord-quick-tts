@@ -26,12 +26,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * 웹 API 의 인증 규칙. 기기 등록, 상태 확인, API 문서만 토큰 없이 열고, 나머지는 모두 기기 토큰이 있어야 한다.
  * 클라이언트는 매 요청에 토큰을 싣는 프로그램이라 세션, 로그인 화면, CSRF 토큰을 쓰지 않는다.
- * 관리 포트({@code management.server.port})를 따로 열면 그 포트로 온 요청은 모두 토큰 없이 연다.
- * 그 포트는 클러스터 안의 프로브와 Prometheus 만 닿는다.
- * 기기 토큰으로 사람을 알아낸 다음에 사용량 제한을 센다.
- * 인증보다 먼저 앱 판을 세고 최소 앱 판을 응답에 붙인다.
+ * 관리 포트는 클러스터 안의 프로브와 Prometheus 만 닿으므로 토큰 없이 연다.
  */
 @Configuration
 @Import(ManagementPortRequestMatcher.class)

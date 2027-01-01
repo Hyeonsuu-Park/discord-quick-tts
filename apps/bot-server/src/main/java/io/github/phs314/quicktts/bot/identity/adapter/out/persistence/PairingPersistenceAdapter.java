@@ -8,10 +8,6 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/**
- * 발급한 연결 코드를 {@code pairing} 테이블에 저장한다. 봇 서버를 다시 켜도, 봇과 API 를 다른 프로세스로 나눠도 코드가 남는다.
- * 스키마는 {@code db/migration} 에 있다.
- */
 @Component
 @RequiredArgsConstructor
 public class PairingPersistenceAdapter implements PairingPort {

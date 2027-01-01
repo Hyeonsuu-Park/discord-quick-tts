@@ -12,9 +12,6 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/**
- * 봇이 디스코드 서버에 초대될 때와 봇 서버가 켜질 때 허용 목록을 확인하게 한다.
- */
 @Component
 @RequiredArgsConstructor
 public class GuildJoinListener extends ListenerAdapter {

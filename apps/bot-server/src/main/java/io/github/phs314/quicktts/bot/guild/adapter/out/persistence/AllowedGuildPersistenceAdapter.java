@@ -7,9 +7,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-/**
- * 허용 목록을 {@code allowed_guild} 테이블에 저장한다. 스키마는 {@code db/migration} 에 있다.
- */
 @Component
 @RequiredArgsConstructor
 public class AllowedGuildPersistenceAdapter implements AllowedGuildPort {
@@ -38,7 +35,6 @@ public class AllowedGuildPersistenceAdapter implements AllowedGuildPort {
         return true;
     }
 
-    /** 모두 함께 넣거나 하나도 넣지 않는 것은 부르는 유스케이스의 트랜잭션이 맡는다. */
     @Override
     public void saveAll(List<AllowedGuild> allowedGuilds) {
         allowedGuildSpringDataRepository.saveAll(allowedGuilds.stream()

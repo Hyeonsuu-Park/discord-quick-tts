@@ -11,9 +11,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-/**
- * 예상한 실패를 클라이언트가 받을 공개 오류 코드로 바꾼다. 공유 커널의 코드는 여기서, 컨텍스트의 코드는 {@link ApiErrorCodeMapping} 들이 안다.
- */
 @Component
 @RequiredArgsConstructor
 public class ApiErrorCodes {

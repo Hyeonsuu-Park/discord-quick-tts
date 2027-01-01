@@ -7,7 +7,6 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** identity 의 오류 코드를 공개 오류 코드로 바꾼다. */
 @Component
 class IdentityApiErrorCodeMapping implements ApiErrorCodeMapping {
 

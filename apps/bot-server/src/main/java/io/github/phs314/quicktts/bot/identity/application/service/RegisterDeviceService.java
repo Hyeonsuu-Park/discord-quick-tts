@@ -46,7 +46,7 @@ public class RegisterDeviceService implements RegisterDeviceUseCase {
             Pairing pairing = pairingPort.findAndDelete(command.code()).orElseThrow(InvalidPairingCodeException::new);
             return pairing.redeem(now);
         } catch (InvalidPairingCodeException e) {
-            // 누가 보냈는지 모르므로 행위자는 비워 두고, 보낸 곳 IP 는 어댑터가 붙인다.
+            // 누가 보냈는지 모르므로 행위자는 비워 둔다.
             auditPort.record(AuditEvent.failure("device.registration-rejected").with("reason", "invalid-pairing-code"));
             throw e;
         }

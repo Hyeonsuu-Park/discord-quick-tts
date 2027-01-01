@@ -1,8 +1,7 @@
 package io.github.phs314.quicktts.bot.shared.domain;
 
 /**
- * 예상한 실패의 종류. 인바운드 어댑터는 예외 클래스가 아니라 이 종류로 응답 모양을 정한다.
- * 예: 웹은 HTTP 상태 코드, 디스코드는 안내 문구. 이름은 HTTP 가 아니라 gRPC 표준 상태 코드를 따른다(Google API 설계 지침과 같음).
+ * 이름은 HTTP 가 아니라 gRPC 표준 상태 코드를 따른다(Google API 설계 지침과 같음).
  */
 public enum ErrorKind {
 

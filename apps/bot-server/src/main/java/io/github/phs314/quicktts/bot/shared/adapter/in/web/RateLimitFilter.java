@@ -24,18 +24,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * 웹 API 사용량 제한. 기기 토큰 인증 뒤에 돈다.
- * <ul>
- *   <li>기기 토큰이 있는 {@code /api} 요청은 디스코드 사용자마다 센다. 한 사람이 PC 를 여럿 연결해도 같이 센다.</li>
- *   <li>기기 등록은 토큰이 없으므로 보낸 곳(IP)마다 센다. Cloudflare Tunnel 뒤에서는 {@code CF-Connecting-IP} 가 보낸 곳이다.</li>
- *   <li>상태 확인, API 문서처럼 그 밖의 요청은 세지 않는다.</li>
- * </ul>
- * 넘으면 {@code Retry-After}(초)를 붙여 429 로 답한다. 응답 모양은 다른 실패와 같게 스프링 MVC 의 예외 처리에 넘긴다.
- * 봇 서버는 한 벌만 뜨므로 버킷은 이 프로세스 메모리에 두고, 10분 동안 안 쓴 버킷은 지운다.
+ * 기기 토큰이 있는 요청은 디스코드 사용자마다 세서, 한 사람이 PC 를 여럿 연결해도 같이 센다.
+ * 기기 등록은 토큰이 없으므로 보낸 곳(IP)마다 센다.
+ * 봇 서버는 한 벌만 뜨므로 버킷은 이 프로세스 메모리에 둔다.
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    /** 웹 API 경로. 버전(/api/v1, /api/v2 ...)과 상관없이 센다. */
     private static final String API_PREFIX = "/api/";
     private static final String USER_KEY_PREFIX = "user:";
     private static final String REGISTRATION_KEY_PREFIX = "registration:";
@@ -71,7 +65,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             ConsumptionProbe probe = buckets.get(key.get(), this::newBucket).tryConsumeAndReturnRemaining(1);
             if (!probe.isConsumed()) {
                 if (recentlyAudited.asMap().putIfAbsent(key.get(), Boolean.TRUE) == null) {
-                    // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다. 보낸 곳 IP 는 감사 어댑터가 붙인다.
+                    // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다.
                     AuditEvent denied = AuditEvent.denied("request.rate-limited");
                     auditPort.record(signedInUser().map(denied::by).orElse(denied)
                             .with("key", key.get())
@@ -111,7 +105,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 : Optional.empty();
     }
 
-    /** 1분에 {@code limit} 번. 다 쓰면 1분에 걸쳐 조금씩 다시 찬다. */
+    /** 다 쓰면 1분에 걸쳐 조금씩 다시 찬다. */
     private static Bucket perMinute(int limit) {
         return Bucket.builder()
                 .addLimit(bandwidth -> bandwidth.capacity(limit).refillGreedy(limit, Duration.ofMinutes(1)))

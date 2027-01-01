@@ -7,9 +7,6 @@ import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceName;
 import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceToken;
 import io.github.phs314.quicktts.bot.identity.domain.vo.PairingCode;
 
-/**
- * {@link DeviceController} 의 웹 요청·응답과 유스케이스 입력·결과를 서로 바꾼다.
- */
 final class DeviceWebMapper {
 
     private DeviceWebMapper() {

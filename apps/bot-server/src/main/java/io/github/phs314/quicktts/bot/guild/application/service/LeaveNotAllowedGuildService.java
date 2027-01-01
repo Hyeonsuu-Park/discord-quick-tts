@@ -27,7 +27,7 @@ public class LeaveNotAllowedGuildService implements LeaveNotAllowedGuildUseCase 
         }
     }
 
-    /** 허용 목록 전체 대신 이 디스코드 서버가 들어 있는지만 읽는다. 머물러도 되는지는 {@link GuildAllowlist} 가 정한다. */
+    /** 허용 목록 전체 대신 이 디스코드 서버가 들어 있는지만 읽는다. */
     private GuildAllowlist allowlistFor(GuildId guildId) {
         return new GuildAllowlist(guildAllowlistConfigPort.isEnabled(),
                 allowedGuildPort.exists(guildId) ? Set.of(guildId) : Set.of());

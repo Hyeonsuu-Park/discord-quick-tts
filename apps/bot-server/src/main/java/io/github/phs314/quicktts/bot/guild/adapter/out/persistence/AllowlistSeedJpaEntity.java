@@ -7,7 +7,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * {@code allowlist_seed} 테이블의 한 줄. 허용 목록은 하나뿐이라 줄도 {@link #ONLY_ID} 하나뿐이다.
+ * 허용 목록은 하나뿐이라 줄도 {@link #ONLY_ID} 하나뿐이다.
  */
 @Entity
 @Table(name = "allowlist_seed")

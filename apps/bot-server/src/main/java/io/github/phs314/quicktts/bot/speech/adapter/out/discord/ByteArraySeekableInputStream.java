@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 메모리에 있는 음성 바이트를 LavaPlayer 가 읽는 스트림으로 내놓는다. 파일 소스의 스트림과 같은 역할을 한다.
  * 캐시된 음성을 여러 곳이 함께 쓰므로 바이트는 읽기만 한다.
  */
 final class ByteArraySeekableInputStream extends SeekableInputStream {

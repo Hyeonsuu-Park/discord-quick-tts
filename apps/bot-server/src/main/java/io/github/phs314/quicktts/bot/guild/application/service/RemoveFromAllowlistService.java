@@ -21,7 +21,6 @@ public class RemoveFromAllowlistService implements RemoveFromAllowlistUseCase {
     private final GuildAllowlistEventPort guildAllowlistEventPort;
     private final AuditPort auditPort;
 
-    /** 목록에서 빼기만 하고, 봇이 그 서버에서 나가는 일은 커밋 뒤에 이벤트를 받는 쪽이 한다. */
     @Override
     @Transactional
     public boolean remove(RemoveFromAllowlistCommand command) {

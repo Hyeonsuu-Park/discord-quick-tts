@@ -9,7 +9,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * 등록된 PC 가 봇 서버에 자신을 증명하는 비밀 토큰. 서버에는 해시만 저장한다.
+ * 비밀값이라 서버에는 해시만 저장한다.
  */
 public record DeviceToken(String value) {
 
@@ -27,7 +27,6 @@ public record DeviceToken(String value) {
         return new DeviceToken(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
     }
 
-    /** 저장과 조회에 쓰는 SHA-256 해시 (16진수). */
     public DeviceTokenHash hash() {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));

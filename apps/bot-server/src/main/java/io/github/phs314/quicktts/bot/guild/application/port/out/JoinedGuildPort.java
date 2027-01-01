@@ -4,9 +4,6 @@ import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
 
-/**
- * 봇이 들어가 있는 디스코드 서버를 보고, 거기서 나간다.
- */
 public interface JoinedGuildPort {
 
     List<GuildId> joinedGuilds();
