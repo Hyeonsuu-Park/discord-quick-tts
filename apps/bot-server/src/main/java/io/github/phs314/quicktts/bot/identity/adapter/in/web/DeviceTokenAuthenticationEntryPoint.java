@@ -11,8 +11,8 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * 기기 토큰이 필요한 경로에 인증 없이 들어온 요청을 401 로 끝낸다 (ADR 0031).
- * 응답은 직접 쓰지 않고 스프링 MVC 의 예외 처리에 넘겨서, 다른 실패와 같은 오류 응답 모양(ADR 0025)이 된다.
+ * 기기 토큰이 필요한 경로에 인증 없이 들어온 요청을 401 로 끝낸다.
+ * 응답은 직접 쓰지 않고 스프링 MVC 의 예외 처리에 넘겨서, 다른 실패와 같은 오류 응답 모양이 된다.
  */
 @RequiredArgsConstructor
 public class DeviceTokenAuthenticationEntryPoint implements AuthenticationEntryPoint {
@@ -23,7 +23,7 @@ public class DeviceTokenAuthenticationEntryPoint implements AuthenticationEntryP
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException authException) {
-        // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다. 보낸 곳 IP 는 감사 어댑터가 붙인다 (ADR 0080).
+        // 유스케이스에 닿기 전에 막힌 보안 사건이라 여기서 남긴다. 보낸 곳 IP 는 감사 어댑터가 붙인다.
         auditPort.record(AuditEvent.failure("device-token.rejected")
                 .with("path", request.getRequestURI())
                 .with("token-sent", request.getHeader(HttpHeaders.AUTHORIZATION) != null));

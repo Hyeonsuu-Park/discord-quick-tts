@@ -39,7 +39,7 @@ class SpeechSynthesizerAdapterTest {
         assertThat(text(synthesizer.synthesize(HELLO, EDGE))).isEqualTo(EDGE.value() + ":안녕");
     }
 
-    /** 대신 읽을지는 유스케이스가 정한다 (ADR 0085). */
+    /** 대신 읽을지는 유스케이스가 정한다. */
     @Test
     void 엔진이_실패하면_다른_엔진으로_읽지_않고_실패를_센다() {
         SpeechSynthesizerAdapter synthesizer = synthesizer(new FakeEngine(EDGE, true), defaultVoice(EDGE.value()));

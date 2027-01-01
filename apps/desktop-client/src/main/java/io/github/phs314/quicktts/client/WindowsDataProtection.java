@@ -16,7 +16,7 @@ import java.lang.invoke.VarHandle;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Windows DPAPI({@code CryptProtectData}, {@code CryptUnprotectData})로 바이트를 암호화한다 (ADR 0077).
+ * Windows DPAPI({@code CryptProtectData}, {@code CryptUnprotectData})로 바이트를 암호화한다.
  * 열쇠는 Windows 가 로그인한 사용자 계정에 묶어 관리하므로, 같은 PC 의 같은 사용자만 풀 수 있다.
  * 따로 열쇠 파일을 두지 않고, 다른 라이브러리 없이 자바의 FFM 으로 부른다.
  */

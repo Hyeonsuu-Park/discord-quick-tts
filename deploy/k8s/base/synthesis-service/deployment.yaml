@@ -1,4 +1,4 @@
-# synthesis 서비스. 상태가 없어 여러 벌을 띄우고 CPU 를 보고 늘리고 줄인다 (ADR 0061).
+# synthesis 서비스. 상태가 없어 여러 벌을 띄우고 CPU 를 보고 늘리고 줄인다.
 apiVersion: apps/v1
 kind: Deployment
 metadata:

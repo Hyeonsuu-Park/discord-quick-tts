@@ -1,6 +1,6 @@
 # 쿠버네티스 매니페스트
 
-Kustomize 로 둡니다 ([ADR 0059](../../docs/adr/0059-kustomize-manifests-in-deploy.md)).
+Kustomize 로 둡니다.
 
 ```
 deploy/k8s/

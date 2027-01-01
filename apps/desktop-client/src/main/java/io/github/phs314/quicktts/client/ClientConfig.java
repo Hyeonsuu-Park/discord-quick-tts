@@ -11,7 +11,7 @@ import java.util.Properties;
 /**
  * 사용자 홈의 {@code .discord-quick-tts/client.properties} 에 저장하는 클라이언트 설정.
  * 기기 토큰은 디스코드 {@code /연결} 코드로 등록할 때 앱이 직접 채운다.
- * Windows 에서는 기기 토큰을 DPAPI 로 암호화해 적는다 ({@link DeviceTokenProtection}, ADR 0077).
+ * Windows 에서는 기기 토큰을 DPAPI 로 암호화해 적는다 ({@link DeviceTokenProtection}).
  */
 public record ClientConfig(String serverUrl, String deviceToken, Keybind keybind) {
 

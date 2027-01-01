@@ -44,7 +44,7 @@ application {
 // ---- Windows 용 exe 만들기 (jpackage) ----
 // ./gradlew :apps:desktop-client:packageInstaller 하면 build/distributions 에 설치 마법사(QuickTTS-버전.exe)가 생긴다. WiX 가 필요하다.
 // ./gradlew :apps:desktop-client:packageZip 하면 설치 없이 풀어서 쓰는 압축 파일이 생긴다.
-// 둘 다 안에는 데스크톱 클라이언트 QuickTTS.exe 만 들어 있다. 봇 서버와 synthesis 서비스는 따로 띄운다 (ADR 0066).
+// 둘 다 안에는 데스크톱 클라이언트 QuickTTS.exe 만 들어 있다. 봇 서버와 synthesis 서비스는 따로 띄운다.
 // 기본 서버 주소는 이 PC(http://localhost:8080)다. 다른 곳에 띄운 봇 서버를 쓰려면 -PserverUrl=https://... 로 바꿔서 만든다.
 // 이미 설치한 클라이언트는 client.properties 의 server-url 로 바꾼다.
 

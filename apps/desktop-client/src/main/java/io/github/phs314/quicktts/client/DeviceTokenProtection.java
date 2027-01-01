@@ -5,7 +5,7 @@ import java.util.Base64;
 import java.util.Optional;
 
 /**
- * 설정 파일에 기기 토큰을 적을 때 쓰는 보호 방식 (ADR 0077).
+ * 설정 파일에 기기 토큰을 적을 때 쓰는 보호 방식.
  * Windows 에서는 DPAPI 로 암호화해서 이 PC 의 이 Windows 사용자만 풀 수 있게 한다.
  * 파일을 다른 PC 나 다른 사용자에게 복사해도 토큰으로 쓸 수 없다.
  */

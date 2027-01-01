@@ -31,8 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 데스크톱 클라이언트가 보내는 quick chat 요청과 "어느 채널에서 읽힐지" 조회를 받는 인바운드 어댑터.
- * 보낸 사람은 기기 토큰 인증(ADR 0031)이 알아낸 디스코드 사용자로 받는다.
- * quick chat 을 받고 재생 순서에 넣기까지 걸린 시간을 {@value #SPEAK_METRIC} 지표로 잰다 (ADR 0053).
+ * 보낸 사람은 기기 토큰 인증이 알아낸 디스코드 사용자로 받는다.
+ * quick chat 을 받고 재생 순서에 넣기까지 걸린 시간을 {@value #SPEAK_METRIC} 지표로 잰다.
  */
 @Tag(name = "quick chat", description = "문장 보내기와 읽힐 채널 묻기")
 @RestController
@@ -44,7 +44,7 @@ public class QuickChatController {
     static final String NO_ERROR = "none";
     /**
      * {@link BusinessException} 이 아닌, 예상하지 못한 실패의 {@code error} 태그 값. 응답에 싣는 코드와 같다.
-     * 알림 규칙({@code deploy/monitoring/alerts.yml})이 이 값을 찾는다 (ADR 0074).
+     * 알림 규칙({@code deploy/monitoring/alerts.yml})이 이 값을 찾는다.
      */
     static final String UNEXPECTED_ERROR = ApiErrorCode.UNEXPECTED_FAILURE;
 

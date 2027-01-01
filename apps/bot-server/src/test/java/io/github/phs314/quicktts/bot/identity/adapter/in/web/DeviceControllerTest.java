@@ -25,7 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * 기기 등록 오류 코드를 확인한다. 실제 MVC, JSON 설정과 보안 설정(ADR 0031)을 올리므로,
+ * 기기 등록 오류 코드를 확인한다. 실제 MVC, JSON 설정과 보안 설정을 올리므로,
  * 기기 등록이 토큰 없이 열려 있는지도 함께 본다. 유스케이스만 Mockito 로 바꾼다.
  */
 @WebMvcTest(DeviceController.class)

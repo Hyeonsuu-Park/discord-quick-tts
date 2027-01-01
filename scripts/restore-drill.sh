@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 덤프 파일 하나를 잠깐 띄운 빈 MySQL 에 되살려 보고, 표마다 줄 수와 마지막 마이그레이션 판을 보여 준다.
-# 운영 DB 는 건드리지 않는다. 몇 달에 한 번, 그리고 백업 방식을 바꿨을 때 돌린다 (ADR 0073, docs/runbook.md).
+# 운영 DB 는 건드리지 않는다. 몇 달에 한 번, 그리고 백업 방식을 바꿨을 때 돌린다 (docs/runbook.md).
 #   scripts/restore-drill.sh backups/quicktts-20261128T193000Z.sql.gz
 set -euo pipefail
 

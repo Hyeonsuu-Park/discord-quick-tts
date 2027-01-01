@@ -1,4 +1,4 @@
-# QuickTTS 알림 규칙 (ADR 0074). 이 PC 배포(compose.prod.yaml)의 Prometheus 가 읽는다.
+# QuickTTS 알림 규칙. 이 PC 배포(compose.prod.yaml)의 Prometheus 가 읽는다.
 # 쿠버네티스는 deploy/k8s/components/monitoring/prometheusrule.yaml 의 quicktts 묶음에 같은 규칙을 둔다.
 # 둘이 같은지는 CI 의 매니페스트 검사가 본다. 알림을 받았을 때 할 일은 docs/runbook.md 의 "알림을 받았을 때".
 groups:

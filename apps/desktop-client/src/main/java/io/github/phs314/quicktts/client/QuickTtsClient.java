@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 봇 서버 API 를 부른다. 기기 등록, quick chat 전송, 지금 음성 채널 확인을 맡는다.
- * 요청마다 {@code User-Agent} 로 앱 판을 알리고, 서버가 알린 최소 앱 판보다 낮으면 한 번 알린다 (ADR 0076).
+ * 요청마다 {@code User-Agent} 로 앱 판을 알리고, 서버가 알린 최소 앱 판보다 낮으면 한 번 알린다.
  */
 class QuickTtsClient {
 
@@ -202,7 +202,7 @@ class QuickTtsClient {
     }
 
     /**
-     * 보내기는 서버가 음성을 다 만들 때까지 기다린다. 서버는 synthesis 를 8초까지만 기다리므로(ADR 0070)
+     * 보내기는 서버가 음성을 다 만들 때까지 기다린다. 서버는 synthesis 를 8초까지만 기다리므로
      * 이 10초가 그보다 길어야, 앱이 실패를 보여 준 뒤에 서버가 늦게 읽는 일이 없다.
      */
     private static final Duration POST_TIMEOUT = Duration.ofSeconds(10);

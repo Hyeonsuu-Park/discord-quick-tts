@@ -12,7 +12,7 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 /**
- * synthesis 서비스 안의 헥사고날 의존 방향. 봇 서버의 ArchitectureTest 와 같은 규칙을 이 서비스에 건다 (ADR 0032, ADR 0065).
+ * synthesis 서비스 안의 헥사고날 의존 방향. 봇 서버의 ArchitectureTest 와 같은 규칙을 이 서비스에 건다.
  * 웹 API 약속(libs/synthesis-contract 의 {@code synthesis.contract})은 웹 어댑터만 쓴다.
  */
 @AnalyzeClasses(packages = "io.github.phs314.quicktts.synthesis", importOptions = ImportOption.DoNotIncludeTests.class)
@@ -36,25 +36,25 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage(
                     "io.github.phs314.quicktts.bot..", "io.github.phs314.quicktts.client..");
 
-    /** 도메인은 자바 표준 라이브러리와 도메인만 쓴다 (ADR 0035, ADR 0084). */
+    /** 도메인은 자바 표준 라이브러리와 도메인만 쓴다. */
     @ArchTest
     static final ArchRule domainDependsOnlyOnJavaAndDomain = classes()
             .that().resideInAPackage("..synthesis.domain..")
             .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "..synthesis.domain..");
 
-    /** 도메인과 애플리케이션은 어댑터도, 웹 API 약속도 모른다 (ADR 0035). */
+    /** 도메인과 애플리케이션은 어댑터도, 웹 API 약속도 모른다. */
     @ArchTest
     static final ArchRule domainAndApplicationDoNotKnowAdapters = noClasses()
             .that().resideInAnyPackage("..synthesis.domain..", "..synthesis.application..")
             .should().dependOnClassesThat().resideInAnyPackage("..synthesis.adapter..", CONTRACT);
 
-    /** 웹 API 약속과 공개 오류 코드는 웹 어댑터만 쓴다. 엔진 어댑터와 도메인이 약속 모양에 묶이지 않게 한다 (ADR 0084). */
+    /** 웹 API 약속과 공개 오류 코드는 웹 어댑터만 쓴다. 엔진 어댑터와 도메인이 약속 모양에 묶이지 않게 한다. */
     @ArchTest
     static final ArchRule onlyWebAdapterUsesContract = noClasses()
             .that().resideOutsideOfPackages("..synthesis.adapter.in.web..", CONTRACT)
             .should().dependOnClassesThat().resideInAnyPackage(CONTRACT, API_CONTRACT);
 
-    /** 서비스에는 빈 등록(@Service)과 트랜잭션(@Transactional) 애너테이션만 허용한다 (ADR 0009). */
+    /** 서비스에는 빈 등록(@Service)과 트랜잭션(@Transactional) 애너테이션만 허용한다. */
     @ArchTest
     static final ArchRule applicationUsesOnlySpringAnnotations = noClasses()
             .that().resideInAPackage("..synthesis.application..")

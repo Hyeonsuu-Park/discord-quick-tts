@@ -5,7 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 엔진들이 지금 낼 수 있는 목소리와, 그 가운데 무엇을 기본으로 쓰고 무엇으로 대신 읽을지 (ADR 0085).
+ * 엔진들이 지금 낼 수 있는 목소리와, 그 가운데 무엇을 기본으로 쓰고 무엇으로 대신 읽을지.
  *
  * @param voices          낼 수 있는 목소리
  * @param defaultVoiceId  목소리를 고르지 않았을 때 쓰는 목소리. {@code voices} 안에 있다.

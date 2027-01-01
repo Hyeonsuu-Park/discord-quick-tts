@@ -28,7 +28,7 @@
       "id": 1,
       "type": "timeseries",
       "title": "quick chat 받고 재생 순서에 넣기까지",
-      "description": "ADR 0053 의 빠름 지표. 중간값과 95% 값",
+      "description": "빠름 지표. 중간값과 95% 값",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"

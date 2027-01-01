@@ -5,7 +5,7 @@ import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
 
 /**
- * {@link UserSettings} 와 {@link UserSettingsJpaEntity} 를 서로 바꾼다 (ADR 0038).
+ * {@link UserSettings} 와 {@link UserSettingsJpaEntity} 를 서로 바꾼다.
  */
 final class UserSettingsPersistenceMapper {
 

@@ -83,7 +83,7 @@ class TrayMenu {
     }
 
     /**
-     * 서버가 이 앱 판을 더 이상 받쳐 주지 않는다고 알리고, 알림을 누르면 가장 최근 Release 페이지를 연다 (ADR 0076).
+     * 서버가 이 앱 판을 더 이상 받쳐 주지 않는다고 알리고, 알림을 누르면 가장 최근 Release 페이지를 연다.
      * 트레이 아이콘을 달기 전(첫 연결 중)이면 콘솔에만 남긴다.
      */
     void showUnsupportedVersion(String minimumVersion) {

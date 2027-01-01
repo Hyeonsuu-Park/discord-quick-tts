@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 만든 서버 이미지를 쿠버네티스와 같은 조건(읽기 전용 루트, /tmp 만 쓰기, root 아닌 사용자)으로 띄워
-# liveness 와 API 하나를 불러 본다. 테스트로는 안 보이는, 실행할 때만 나는 문제를 올리기 전에 잡는다 (ADR 0072).
+# liveness 와 API 하나를 불러 본다. 테스트로는 안 보이는, 실행할 때만 나는 문제를 올리기 전에 잡는다.
 #   scripts/smoke-image.sh <서비스> <이미지>
 # 봇 서버는 디스코드에 붙어야 켜지므로 SMOKE_DISCORD_TOKEN(시험용 봇 토큰)이 있을 때만 띄운다.
 set -euo pipefail
@@ -21,7 +21,7 @@ case $service in
       echo "::notice::SMOKE_DISCORD_TOKEN 비밀값이 없어 봇 서버 이미지는 띄워 보지 않습니다."
       exit 0
     fi
-    # synthesis 없이도 켜진다(ADR 0071). DB 는 메모리 H2 를 쓴다.
+    # synthesis 없이도 켜진다. DB 는 메모리 H2 를 쓴다.
     args+=(--env DISCORD_TOKEN="$SMOKE_DISCORD_TOKEN" --env "QUICKTTS_DB_URL=jdbc:h2:mem:smoke;MODE=MySQL")
     # 준비됨은 DB 와 디스코드 샤드까지 본다.
     check_path=/actuator/health/readiness

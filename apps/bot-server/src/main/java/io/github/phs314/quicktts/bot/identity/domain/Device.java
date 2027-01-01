@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 public class Device {
 
     /**
-     * 마지막 사용 시각을 다시 적기까지의 간격. 요청마다 DB 에 쓰지 않도록 이 정도로만 정확하게 남긴다 (ADR 0078).
+     * 마지막 사용 시각을 다시 적기까지의 간격. 요청마다 DB 에 쓰지 않도록 이 정도로만 정확하게 남긴다.
      */
     public static final Duration LAST_USED_PRECISION = Duration.ofHours(1);
 

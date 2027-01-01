@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * 여러 {@link TtsEngine} 의 목소리를 한 목록으로 내놓고, 그 목소리의 엔진으로 읽는다.
- * 무엇이 기본 목소리인지는 {@link VoiceCatalog} 가, 실패했을 때 대신 읽는 일은 유스케이스가 정한다 (ADR 0085).
- * 엔진마다 시간 제한과 차단기가 있어서, 막힌 엔진은 기다리지 않고 바로 실패한다(ADR 0070).
+ * 무엇이 기본 목소리인지는 {@link VoiceCatalog} 가, 실패했을 때 대신 읽는 일은 유스케이스가 정한다.
+ * 엔진마다 시간 제한과 차단기가 있어서, 막힌 엔진은 기다리지 않고 바로 실패한다.
  * 목소리별로 걸린 시간과 성공·실패를 {@value #SYNTHESIS_METRIC} 지표로 센다.
  */
 @Component
@@ -27,7 +27,7 @@ public class SpeechSynthesizerAdapter implements SpeechSynthesizerPort {
     private final VoiceCatalog voiceCatalog;
     private final MeterRegistry meterRegistry;
 
-    /** 다른 엔진이 막혔을 때 대신 읽을 목소리는 Google 번역이다. Edge 와 다른 회사의 엔진이라 함께 막힐 일이 적다 (ADR 0006). */
+    /** 다른 엔진이 막혔을 때 대신 읽을 목소리는 Google 번역이다. Edge 와 다른 회사의 엔진이라 함께 막힐 일이 적다. */
     SpeechSynthesizerAdapter(List<TtsEngine> engines, TtsProperties properties, MeterRegistry meterRegistry) {
         this.engines = engines;
         this.meterRegistry = meterRegistry;

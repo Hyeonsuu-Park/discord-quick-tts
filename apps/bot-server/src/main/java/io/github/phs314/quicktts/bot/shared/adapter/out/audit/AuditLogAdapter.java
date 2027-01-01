@@ -15,7 +15,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 감사 기록을 로거 {@value #LOGGER} 에 한 줄로 남긴다 (ADR 0075, ADR 0080).
+ * 감사 기록을 로거 {@value #LOGGER} 에 한 줄로 남긴다.
  * 한 줄은 {@code audit event=<사건> outcome=<결과> actor=<행위자> <키>=<값> ... ip=<IP>} 모양이라
  * {@code grep "audit event="} 로 모아 본다. 같은 키와 값을 SLF4J 키-값으로도 붙여서, JSON 로그로 바꾸면 그대로 필드가 된다.
  * <p>

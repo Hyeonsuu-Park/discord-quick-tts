@@ -7,7 +7,7 @@ import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** speech 의 오류 코드를 공개 오류 코드로 바꾼다 (ADR 0084). */
+/** speech 의 오류 코드를 공개 오류 코드로 바꾼다. */
 @Component
 class SpeechApiErrorCodeMapping implements ApiErrorCodeMapping {
 

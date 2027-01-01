@@ -12,7 +12,7 @@ class SpeechApiErrorCodeMappingTest {
 
     private final SpeechApiErrorCodeMapping mapping = new SpeechApiErrorCodeMapping();
 
-    /** 이미 배포된 클라이언트가 받는 코드라서 하나씩 고정한다 (ADR 0076, ADR 0084). */
+    /** 이미 배포된 클라이언트가 받는 코드라서 하나씩 고정한다. */
     @Test
     void speech_의_오류_코드마다_정해진_공개_오류_코드로_바꾼다() {
         Map<SpeechErrorCode, String> expected = Map.of(

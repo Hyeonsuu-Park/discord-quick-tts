@@ -23,7 +23,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 웹 API 문서(OpenAPI)의 머리말과 인증 방식. 경로와 요청·응답 모양은 springdoc 이 컨트롤러에서 읽는다.
- * 문서는 {@code /v3/api-docs}, 화면은 {@code /swagger-ui.html} 이다 (ADR 0054).
+ * 문서는 {@code /v3/api-docs}, 화면은 {@code /swagger-ui.html} 이다.
  */
 @Configuration
 public class OpenApiConfig {
@@ -53,7 +53,7 @@ public class OpenApiConfig {
     /**
      * {@code libs/api-contract} 의 요청·응답 record 는 필드를 늘 다 싣고 다니므로(null 도 그대로 싣는다) 모든 필드를 필수로 적는다.
      * {@code @Nullable} 필드는 null 도 될 수 있다고 적는다. 그래야 CI 의 API 차이 검사가 응답 필드를 빼거나
-     * 요청에 필수 필드를 더하는 것을 나눠 준 앱을 깨는 변경으로 잡는다 (ADR 0076).
+     * 요청에 필수 필드를 더하는 것을 나눠 준 앱을 깨는 변경으로 잡는다.
      */
     @Bean
     public OpenApiCustomizer contractRecordsAreRequired() {
@@ -84,7 +84,7 @@ public class OpenApiConfig {
 
     private static Schema<?> problemSchema() {
         return new ObjectSchema()
-                .description("오류 응답. 클라이언트는 status 대신 code 로 안내 문구를 고른다 (ADR 0013).")
+                .description("오류 응답. 클라이언트는 status 대신 code 로 안내 문구를 고른다.")
                 .addProperty("type", new StringSchema())
                 .addProperty("title", new StringSchema())
                 .addProperty("status", new IntegerSchema())

@@ -10,7 +10,7 @@ import java.time.Instant;
  *
  * @param deviceId            인증된 기기
  * @param userId              그 기기를 연결한 디스코드 사용자
- * @param needsLastUsedUpdate 마지막 사용 시각을 새로 적을 때가 됐는지 (ADR 0078). 참이면 부른 쪽이 {@code MarkDeviceUsedUseCase} 를 부른다
+ * @param needsLastUsedUpdate 마지막 사용 시각을 새로 적을 때가 됐는지. 참이면 부른 쪽이 {@code MarkDeviceUsedUseCase} 를 부른다
  */
 public record AuthenticatedDeviceDto(DeviceId deviceId, DiscordUserId userId, boolean needsLastUsedUpdate) {
 

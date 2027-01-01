@@ -47,7 +47,7 @@ jobs:
           Expand-Archive "$env:RUNNER_TEMP\wix.zip" -DestinationPath "$env:RUNNER_TEMP\wix"
           "$env:RUNNER_TEMP\wix" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # 기기 토큰 암호화(DPAPI)처럼 Windows 에서만 도는 테스트. 리눅스 CI 에서는 건너뛴다 (ADR 0077).
+      # 기기 토큰 암호화(DPAPI)처럼 Windows 에서만 도는 테스트. 리눅스 CI 에서는 건너뛴다.
       - name: Windows 전용 테스트
         shell: bash
         run: ./gradlew :apps:desktop-client:test --tests '*WindowsDataProtectionTest*'

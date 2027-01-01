@@ -10,7 +10,7 @@ public final class QuickTtsApi {
     /**
      * 모든 경로 앞에 붙는 버전. 배포된 클라이언트가 깨지는 방식으로 요청·응답 모양을 바꿀 때만 올리고,
      * 그동안 옛 버전 경로도 함께 살려 둔다. v1 안에서는 필드와 경로, 오류 코드를 더하기만 한다.
-     * CI 가 {@code libs/api-contract/openapi.json} 의 차이로 깨지는 변경을 막는다 (ADR 0076).
+     * CI 가 {@code libs/api-contract/openapi.json} 의 차이로 깨지는 변경을 막는다.
      */
     public static final String VERSION_PREFIX = "/api/v1";
 
@@ -37,7 +37,7 @@ public final class QuickTtsApi {
 
     /**
      * 서버가 받쳐 주는 가장 낮은 앱 판을 알리는 응답 헤더. 값은 {@code 1.2.3} 모양이고, 서버가 정하지 않았으면 없다.
-     * 앱은 자기 판이 이보다 낮으면 업데이트를 안내한다 (ADR 0076).
+     * 앱은 자기 판이 이보다 낮으면 업데이트를 안내한다.
      */
     public static final String MINIMUM_CLIENT_VERSION_HEADER = "X-QuickTTS-Minimum-Client-Version";
 

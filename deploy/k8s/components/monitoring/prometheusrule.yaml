@@ -1,4 +1,4 @@
-# 알림 규칙 (ADR 0074). quicktts 묶음은 deploy/monitoring/alerts.yml(이 PC 배포가 읽는 파일)과 같아야 하고, CI 가 확인한다.
+# 알림 규칙. quicktts 묶음은 deploy/monitoring/alerts.yml(이 PC 배포가 읽는 파일)과 같아야 하고, CI 가 확인한다.
 # quicktts-kubernetes 묶음은 클러스터에만 있는 것(kube-state-metrics 의 Job 지표)을 본다.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule

@@ -21,7 +21,7 @@ prod="docker compose -f compose.yaml -f compose.prod.yaml --profile app --profil
 
 ## 알림을 받았을 때
 
-알림은 디스코드 채널 웹훅으로 옵니다([ADR 0074](adr/0074-alerts-to-discord-webhook.md)). 알림마다 `runbook` 이 이 문서의 아래 제목을 가리킵니다. 고쳐지면 "RESOLVED" 알림이 한 번 더 옵니다. 지금 울리는 알림과 지표는 이 PC 에서 http://localhost:9090/alerts 에서 봅니다.
+알림은 디스코드 채널 웹훅으로 옵니다. 알림마다 `runbook` 이 이 문서의 아래 제목을 가리킵니다. 고쳐지면 "RESOLVED" 알림이 한 번 더 옵니다. 지금 울리는 알림과 지표는 이 PC 에서 http://localhost:9090/alerts 에서 봅니다.
 
 먼저 무엇이 떠 있는지 봅니다.
 
@@ -54,7 +54,7 @@ $prod ps
 
 ### TTS 엔진 차단기가 열림
 
-`QuickTtsEngineCircuitOpen`: 그 엔진이 10분 넘게 계속 실패해서 차단기가 닫히지 않았습니다([ADR 0070](adr/0070-timeout-budget-and-engine-circuit-breakers.md)). Edge 면 그동안 Google 목소리로 읽고 있습니다. 사용자는 목소리가 바뀐 것만 압니다.
+`QuickTtsEngineCircuitOpen`: 그 엔진이 10분 넘게 계속 실패해서 차단기가 닫히지 않았습니다. Edge 면 그동안 Google 목소리로 읽고 있습니다. 사용자는 목소리가 바뀐 것만 압니다.
 
 1. `$prod logs --tail 200 synthesis-service | grep -i edge` 에서 실패 이유를 봅니다.
 2. 버전 거절이면 위와 같이 `edge-chromium-version` 을 올립니다. 연결 실패면 Microsoft 쪽 장애일 수 있으니 기다립니다.
@@ -68,7 +68,7 @@ $prod ps
 
 ## DB 되살리기
 
-등록된 기기, 목소리 설정, 허용 목록이 DB 에 있습니다. `mysql-backup` 이 하루에 한 번 `QUICKTTS_BACKUP_DIR`(기본 `backups/`)에 `quicktts-<UTC 시각>.sql.gz` 를 남기고 14일치를 둡니다([ADR 0073](adr/0073-db-backup-and-migration-rules.md)).
+등록된 기기, 목소리 설정, 허용 목록이 DB 에 있습니다. `mysql-backup` 이 하루에 한 번 `QUICKTTS_BACKUP_DIR`(기본 `backups/`)에 `quicktts-<UTC 시각>.sql.gz` 를 남기고 14일치를 둡니다.
 
 **언제**: DB 볼륨이 망가졌을 때, 잘못된 마이그레이션이나 실수로 데이터가 지워졌을 때, 다른 PC 로 옮길 때.
 
@@ -112,11 +112,11 @@ $prod ps
 
 1. `.env` 의 `QUICKTTS_IMAGE_TAG` 를 앞 판의 `main-<커밋>` 으로 바꿉니다.
 2. `$prod up -d`
-3. 마이그레이션은 되돌리지 않습니다. 늘리기와 줄이기를 다른 판에 나누는 규칙(ADR 0073) 덕에 바로 앞 판은 새 스키마에서도 돕니다. `__contract_` 마이그레이션이 들어간 판보다 앞으로 되돌려야 하면 DB 도 그 판 전의 덤프로 되살립니다.
+3. 마이그레이션은 되돌리지 않습니다. 늘리기와 줄이기를 다른 판에 나누는 규칙 덕에 바로 앞 판은 새 스키마에서도 돕니다. `__contract_` 마이그레이션이 들어간 판보다 앞으로 되돌려야 하면 DB 도 그 판 전의 덤프로 되살립니다.
 
 ## 새 판 올리기
 
-1. main 에 머지된 커밋의 CI 가 초록인지 봅니다(CI 가 통과해야 이미지가 올라갑니다, [ADR 0072](adr/0072-images-after-ci-and-smoke-run.md)).
+1. main 에 머지된 커밋의 CI 가 초록인지 봅니다(CI 가 통과해야 이미지가 올라갑니다).
 2. GitHub 저장소 > **Packages > quicktts-bot-server** 에서 그 커밋의 `main-<커밋 7자리>` 태그를 확인합니다.
 3. 지금 태그를 적어 둡니다(되돌릴 때 씁니다). `grep QUICKTTS_IMAGE_TAG .env`
 4. `.env` 의 `QUICKTTS_IMAGE_TAG` 를 새 태그로 바꾸고 `$prod up -d`.
@@ -124,7 +124,7 @@ $prod ps
 
 ## 누가 무엇을 했는지 보기
 
-봇 서버는 보안에 관련된 행동을 `audit event=` 로 시작하는 한 줄로 남깁니다([ADR 0075](adr/0075-audit-log.md), [ADR 0080](adr/0080-audit-in-use-cases.md)). 비밀(기기 토큰, 연결 코드)은 남기지 않습니다.
+봇 서버는 보안에 관련된 행동을 `audit event=` 로 시작하는 한 줄로 남깁니다. 비밀(기기 토큰, 연결 코드)은 남기지 않습니다.
 모든 줄에 결과 `outcome`(success, denied, failure)과 행위자 `actor`(디스코드 사용자 ID, 봇 서버가 스스로 했으면 `system`, 모르면 `anonymous`)가 있고, 웹 요청이면 끝에 `ip` 가 붙습니다.
 
 ```bash
@@ -147,7 +147,7 @@ $prod logs bot-server | grep "audit event=.* outcome=denied"   # 막힌 일만
 | `guild.left` | 허용 목록에 없는 서버에서 나감 | success | `guild`, `reason` |
 | `guild.leave-failed` | 허용 목록에 없는 서버에서 나가지 못함. 10분마다 다시 시도함 | failure | `guild`, `reason` |
 
-오래 안 쓴 기기는 DB 의 `last_used_at`(한 시간 단위, [ADR 0078](adr/0078-device-last-used-at.md))으로 찾습니다. 사용자는 `/연결해제` 메뉴에서 같은 날짜를 봅니다.
+오래 안 쓴 기기는 DB 의 `last_used_at`(한 시간 단위)으로 찾습니다. 사용자는 `/연결해제` 메뉴에서 같은 날짜를 봅니다.
 
 ```bash
 $prod exec mysql sh -c 'mysql -uquicktts -p"$MYSQL_PASSWORD" quicktts -e "select name, discord_user_id, registered_at, last_used_at from device where last_used_at is null or last_used_at < now() - interval 90 day order by last_used_at"'
@@ -157,7 +157,7 @@ $prod exec mysql sh -c 'mysql -uquicktts -p"$MYSQL_PASSWORD" quicktts -e "select
 
 ## 봇이 허용 목록과 다르게 있을 때
 
-봇 서버는 켜질 때와 그 뒤 10분마다, 허용 목록에 없는 디스코드 서버에서 나갑니다([ADR 0083](adr/0083-reconcile-guilds-with-allowlist.md)).
+봇 서버는 켜질 때와 그 뒤 10분마다, 허용 목록에 없는 디스코드 서버에서 나갑니다.
 
 - **뺀 서버에 10분이 지나도 남아 있음**: `$prod logs bot-server | grep -E "guild.leave-failed|나가지 못했습니다"` 에서 디스코드가 거절한 까닭을 봅니다. 급하면 그 서버 관리자가 봇을 내보내면 됩니다.
 - **모두 빼서 봇이 어느 서버에도 없음**: 다시 켜도 목록이 저절로 채워지지 않습니다. 봇과의 개인 메시지에서 `/허용목록 추가` 를 씁니다. 개인 메시지를 열 수 없으면 `.env` 에 `QUICKTTS_GUILD_ALLOWLIST_ENABLED=false` 를 넣고 `$prod up -d`, 봇을 초대해 `/허용목록 추가` 로 그 서버를 넣은 뒤 다시 `true` 로 돌립니다.
@@ -188,7 +188,7 @@ $prod logs cloudflared | grep trycloudflare.com
 
 ## 옛 앱 판 내리기
 
-API 를 깨는 방식으로 바꿔야 할 때(옛 `/api/v1` 경로 내리기 등)의 순서입니다([ADR 0076](adr/0076-api-compatibility-and-minimum-client-version.md)).
+API 를 깨는 방식으로 바꿔야 할 때(옛 `/api/v1` 경로 내리기 등)의 순서입니다.
 
 1. 바뀐 API 를 쓰는 새 앱 판을 Release 로 냅니다. 서버는 옛 경로와 새 경로를 함께 둡니다.
 2. 지금 쓰이는 앱 판을 봅니다. `curl -s http://localhost:9090/api/v1/query --data-urlencode 'query=sum by (version) (increase(quicktts_client_requests_total[7d]))'`

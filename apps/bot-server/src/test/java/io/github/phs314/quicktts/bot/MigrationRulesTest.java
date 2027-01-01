@@ -13,7 +13,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * 마이그레이션은 늘리기(expand)와 줄이기(contract)를 다른 판에 나눈다(ADR 0073).
+ * 마이그레이션은 늘리기(expand)와 줄이기(contract)를 다른 판에 나눈다.
  * 바로 앞 판의 서버가 새 스키마에서도 돌아야 되돌릴 수 있기 때문이다.
  * 테이블·열을 지우거나 이름을 바꾸거나 타입을 바꾸는 파일은 이름에 {@code __contract_} 를 붙여
  * 리뷰에서 "앞 판이 더는 이것을 안 쓰는가" 를 따로 보게 한다. 이 규칙 전에 만든 V5 까지는 보지 않는다.

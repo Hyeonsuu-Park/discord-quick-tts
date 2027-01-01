@@ -32,7 +32,7 @@ jobs:
           name: test-reports
           path: '**/build/reports/tests/'
 
-  # main 에 들어온 커밋은 빌드·테스트와 매니페스트 검사가 통과해야 이미지를 올린다 (ADR 0072).
+  # main 에 들어온 커밋은 빌드·테스트와 매니페스트 검사가 통과해야 이미지를 올린다.
   images:
     name: 이미지
     if: github.event_name == 'push'
@@ -74,7 +74,7 @@ jobs:
           done
           exit $failed
 
-  # 나눠 준 옛 앱이 계속 돌도록, main 의 API 약속과 PR 의 API 약속을 비교해 깨지는 변경을 막는다 (ADR 0076).
+  # 나눠 준 옛 앱이 계속 돌도록, main 의 API 약속과 PR 의 API 약속을 비교해 깨지는 변경을 막는다.
   # 약속 파일(libs/api-contract/openapi.json)이 컨트롤러와 같은지는 빌드의 통합 테스트가 본다.
   api-compatibility:
     name: API 호환성 검사
@@ -146,7 +146,7 @@ jobs:
             echo "::endgroup::"
           done
 
-      # 알림 규칙은 이 PC 배포(deploy/monitoring/alerts.yml)와 클러스터(PrometheusRule)가 같아야 한다 (ADR 0074).
+      # 알림 규칙은 이 PC 배포(deploy/monitoring/alerts.yml)와 클러스터(PrometheusRule)가 같아야 한다.
       - name: 두 곳의 알림 규칙이 같은지 확인
         run: |
           python3 - <<'PY'

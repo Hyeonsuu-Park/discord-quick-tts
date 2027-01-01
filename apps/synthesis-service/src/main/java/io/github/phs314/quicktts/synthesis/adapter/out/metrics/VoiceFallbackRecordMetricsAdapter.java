@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 대신 읽은 횟수를 {@value #FALLBACK_METRIC} 지표로 세고 까닭을 로그로 남긴다 (ADR 0036).
+ * 대신 읽은 횟수를 {@value #FALLBACK_METRIC} 지표로 세고 까닭을 로그로 남긴다.
  * 비공식 엔진이 막히면 이 숫자가 먼저 바뀐다.
  */
 @Component

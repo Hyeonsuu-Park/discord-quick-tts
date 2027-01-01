@@ -57,7 +57,7 @@ public class SynthesisExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    /** 공개 오류 코드. 오류 코드를 더하고 여기를 잊으면 컴파일되지 않는다 (ADR 0084). */
+    /** 공개 오류 코드. 오류 코드를 더하고 여기를 잊으면 컴파일되지 않는다. */
     private static String apiCodeOf(SynthesisErrorCode code) {
         return switch (code) {
             case INVALID_VALUE -> ApiErrorCode.INVALID_VALUE;

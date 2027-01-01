@@ -8,7 +8,7 @@ import org.springframework.web.service.annotation.HttpExchange;
 import org.springframework.web.service.annotation.PostExchange;
 
 /**
- * synthesis 서비스의 웹 API. 클러스터 안에서만 부른다(바깥에 내보내지 않는다) (ADR 0061).
+ * synthesis 서비스의 웹 API. 클러스터 안에서만 부른다(바깥에 내보내지 않는다).
  * synthesis 서비스의 컨트롤러가 이 인터페이스를 구현하고, 봇 서버는 같은 인터페이스로 HTTP 클라이언트를 만든다.
  * 실패하면 {@code application/problem+json} 으로 상태 코드와 {@code code}(오류 코드)를 돌려준다.
  * <p>두 서비스는 롤링 업데이트 중이나 하나만 되돌릴 때 다른 판끼리 붙는다. 그래서 요청·응답에는 필드를 더하기만 하고,

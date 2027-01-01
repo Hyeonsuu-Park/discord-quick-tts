@@ -4,7 +4,7 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 
 /**
- * 문장을 읽어 주지 못하는 까닭 (ADR 0084).
+ * 문장을 읽어 주지 못하는 까닭.
  */
 public enum SpeechErrorCode implements ErrorCode {
 

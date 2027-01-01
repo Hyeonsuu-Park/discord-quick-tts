@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 허용 목록에 없는 디스코드 서버에서 나가고, 디스코드가 답한 결과를 감사 기록으로 남긴다 (ADR 0081, ADR 0083).
+ * 허용 목록에 없는 디스코드 서버에서 나가고, 디스코드가 답한 결과를 감사 기록으로 남긴다.
  * 나갈지는 부르는 서비스가 정한다. 나가지 못한 서버는 다음 번 맞추기({@code LeaveAllNotAllowedGuildsService})가 다시 시도한다.
  */
 @Component

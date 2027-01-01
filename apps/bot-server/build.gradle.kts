@@ -4,13 +4,13 @@ plugins {
 
 dependencies {
     implementation(project(":libs:api-contract"))
-    // 음성은 synthesis 서비스가 만든다. 그 웹 API 약속으로 HTTP 클라이언트를 만든다 (ADR 0065).
+    // 음성은 synthesis 서비스가 만든다. 그 웹 API 약속으로 HTTP 클라이언트를 만든다.
     implementation(project(":libs:synthesis-contract"))
     implementation("org.springframework.boot:spring-boot-starter-restclient")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     // 기기 토큰 인증. 토큰으로 사람을 알아내는 필터만 우리가 쓰고 나머지는 스프링 시큐리티 기본을 따른다.
     implementation("org.springframework.boot:spring-boot-starter-security")
-    // 저장소 어댑터는 JPA 엔티티를 도메인과 따로 두고 매퍼로 옮긴다 (ADR 0038).
+    // 저장소 어댑터는 JPA 엔티티를 도메인과 따로 두고 매퍼로 옮긴다.
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     // 설정 값(@ConfigurationProperties)의 필수 값을 켜질 때 검사한다.
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -18,14 +18,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     // 상태 확인(/actuator/health)과 지표(Micrometer).
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    // Prometheus 가 긁어 가는 /actuator/prometheus (쿠버네티스에서는 관리 포트로만 연다, ADR 0057).
+    // Prometheus 가 긁어 가는 /actuator/prometheus (쿠버네티스에서는 관리 포트로만 연다).
     runtimeOnly("io.micrometer:micrometer-registry-prometheus")
-    // 분산 추적. 요청 하나가 봇 서버와 synthesis 서비스를 거친 길을 한 줄로 본다. 수집기 주소가 없으면 내보내지 않는다 (ADR 0063).
+    // 분산 추적. 요청 하나가 봇 서버와 synthesis 서비스를 거친 길을 한 줄로 본다. 수집기 주소가 없으면 내보내지 않는다.
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("org.flywaydb:flyway-mysql")
     // 웹 API 문서(OpenAPI). 컨트롤러에서 /v3/api-docs 를 만들고 /swagger-ui.html 로 보여 준다.
     implementation(libs.springdoc.webmvc.ui)
-    // 웹 API 사용량 제한. 사용자·IP 마다 토큰 버킷을 두고, 오래 안 쓴 버킷은 Caffeine 이 지운다 (ADR 0069).
+    // 웹 API 사용량 제한. 사용자·IP 마다 토큰 버킷을 두고, 오래 안 쓴 버킷은 Caffeine 이 지운다.
     implementation(libs.bucket4j.core)
     implementation("com.github.ben-manes.caffeine:caffeine")
     // 배포 서버는 MySQL, 개발 PC 의 bootRun 은 설치가 필요 없는 H2 파일 DB.
@@ -54,7 +54,7 @@ dependencies {
 }
 
 tasks.test {
-    // 웹 API 약속 파일. 통합 테스트가 /v3/api-docs 와 같은지 보고, -PupdateOpenApi 를 붙이면 다시 쓴다 (ADR 0076).
+    // 웹 API 약속 파일. 통합 테스트가 /v3/api-docs 와 같은지 보고, -PupdateOpenApi 를 붙이면 다시 쓴다.
     val openApiSnapshot = rootProject.layout.projectDirectory.file("libs/api-contract/openapi.json")
     inputs.files(openApiSnapshot).withPropertyName("openApiSnapshot")
     systemProperty("quicktts.openapi.snapshot", openApiSnapshot.asFile.path)

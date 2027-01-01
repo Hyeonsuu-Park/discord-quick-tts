@@ -23,7 +23,7 @@
         "type" : "object"
       },
       "Problem" : {
-        "description" : "오류 응답. 클라이언트는 status 대신 code 로 안내 문구를 고른다 (ADR 0013).",
+        "description" : "오류 응답. 클라이언트는 status 대신 code 로 안내 문구를 고른다.",
         "properties" : {
           "code" : {
             "description" : "오류 코드 (ApiErrorCode). 예: invalid-value, invalid-device-token",

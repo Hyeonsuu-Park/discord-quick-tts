@@ -7,7 +7,7 @@ import io.github.phs314.quicktts.bot.identity.domain.vo.DeviceTokenHash;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 
 /**
- * {@link Device} 애그리거트와 {@link DeviceJpaEntity} 를 서로 바꾼다 (ADR 0038).
+ * {@link Device} 애그리거트와 {@link DeviceJpaEntity} 를 서로 바꾼다.
  */
 final class DevicePersistenceMapper {
 

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 오류 코드 목록 파일이 {@link ApiErrorCode} 와 같은지 본다. 나눠 준 앱은 이 문자열로 안내 문구를 고르는데,
- * OpenAPI 차이 검사는 문자열 값을 보지 않는다. 그래서 목록을 파일로 두고 CI 가 main 의 목록과 비교한다 (ADR 0076).
+ * OpenAPI 차이 검사는 문자열 값을 보지 않는다. 그래서 목록을 파일로 두고 CI 가 main 의 목록과 비교한다.
  */
 class ApiErrorCodeTest {
 

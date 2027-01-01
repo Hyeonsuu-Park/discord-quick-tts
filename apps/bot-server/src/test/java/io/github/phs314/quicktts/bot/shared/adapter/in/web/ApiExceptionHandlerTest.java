@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 
 class ApiExceptionHandlerTest {
 
-    /** 이미 배포된 클라이언트가 받는 상태 코드라서 종류마다 고정한다 (ADR 0025). */
+    /** 이미 배포된 클라이언트가 받는 상태 코드라서 종류마다 고정한다. */
     @Test
     void 종류마다_정해진_HTTP_상태로_바꾼다() {
         Map<ErrorKind, HttpStatus> expected = Map.of(

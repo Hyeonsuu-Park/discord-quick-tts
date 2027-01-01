@@ -47,7 +47,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * 허용 목록 유스케이스의 트랜잭션 경계와 커밋 뒤 이벤트를 실제 DB 와 스프링 트랜잭션으로 확인한다 (ADR 0033).
+ * 허용 목록 유스케이스의 트랜잭션 경계와 커밋 뒤 이벤트를 실제 DB 와 스프링 트랜잭션으로 확인한다.
  * 다른 서비스 테스트처럼 new 로 만들면 {@code @Transactional} 이 걸리지 않아서 스프링 문맥을 작게 띄운다.
  * 테스트마다 문맥을 새로 띄워서 빈 DB 로 시작한다.
  */

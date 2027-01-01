@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * settings 에 사용자 설정을 물어 읽을 목소리를 꺼낸다 (ADR 0040).
+ * settings 에 사용자 설정을 물어 읽을 목소리를 꺼낸다.
  */
 @Component
 @RequiredArgsConstructor
@@ -24,7 +24,7 @@ public class UserVoiceSettingsAdapter implements UserVoicePort {
         try {
             return getUserSettingsUseCase.getUserSettings(new GetUserSettingsQuery(user)).voiceId();
         } catch (BusinessException e) {
-            // settings 의 오류 코드가 speech 밖으로 새지 않게 speech 의 실패로 바꾼다 (ADR 0084).
+            // settings 의 오류 코드가 speech 밖으로 새지 않게 speech 의 실패로 바꾼다.
             throw new UserVoiceUnavailableException(e);
         }
     }

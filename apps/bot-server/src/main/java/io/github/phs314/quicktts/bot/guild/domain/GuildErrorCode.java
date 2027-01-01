@@ -4,7 +4,7 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 
 /**
- * 허용 목록을 다루지 못하는 까닭 (ADR 0084).
+ * 허용 목록을 다루지 못하는 까닭.
  */
 public enum GuildErrorCode implements ErrorCode {
 

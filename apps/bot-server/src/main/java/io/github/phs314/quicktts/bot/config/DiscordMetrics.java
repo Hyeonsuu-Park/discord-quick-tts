@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 디스코드 샤드 수와 게이트웨이에 붙어 있는 샤드 수를 지표로 낸다. 상태 확인({@link DiscordHealthIndicator})과 같은 기준이다.
- * 알림 규칙이 둘을 비교해 샤드가 오래 끊겨 있으면 알린다(ADR 0074).
+ * 알림 규칙이 둘을 비교해 샤드가 오래 끊겨 있으면 알린다.
  */
 @Component
 @RequiredArgsConstructor

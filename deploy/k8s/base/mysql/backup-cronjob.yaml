@@ -1,4 +1,4 @@
-# 하루에 한 번 DB 를 mysql-backup 디스크에 덤프하고 14일치를 남긴다. compose.prod.yaml 의 mysql-backup 과 같은 일이다(ADR 0073).
+# 하루에 한 번 DB 를 mysql-backup 디스크에 덤프하고 14일치를 남긴다. compose.prod.yaml 의 mysql-backup 과 같은 일이다.
 # 되살리기는 docs/runbook.md.
 apiVersion: batch/v1
 kind: CronJob

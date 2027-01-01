@@ -4,7 +4,7 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 
 /**
- * PC 를 디스코드 사용자에게 연결하지 못하는 까닭 (ADR 0084).
+ * PC 를 디스코드 사용자에게 연결하지 못하는 까닭.
  */
 public enum IdentityErrorCode implements ErrorCode {
 

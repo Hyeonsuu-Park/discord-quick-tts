@@ -1,7 +1,7 @@
 package io.github.phs314.quicktts.bot.shared.domain;
 
 /**
- * 모든 컨텍스트가 함께 쓰는 오류 코드 (ADR 0084).
+ * 모든 컨텍스트가 함께 쓰는 오류 코드.
  */
 public enum SharedErrorCode implements ErrorCode {
 

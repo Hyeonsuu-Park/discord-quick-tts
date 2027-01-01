@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  * 슬래시 명령 하나를 감싸서, 명령이 잡지 않은 실패에도 명령을 친 사람에게 답을 보낸다.
  * 답이 없으면 디스코드는 "애플리케이션이 응답하지 않았어요" 만 보여 준다.
  * 예상한 실패({@link BusinessException})는 그 문구를, 그 밖의 실패는 다시 해 달라는 안내를 보내고 로그를 남긴다.
- * 명령은 안내 문구를 바꾸고 싶은 예외만 직접 잡는다 (ADR 0025).
+ * 명령은 안내 문구를 바꾸고 싶은 예외만 직접 잡는다.
  */
 public class InteractionErrorHandler implements EventListener {
 

@@ -16,15 +16,15 @@ spring:
     username: ${QUICKTTS_DB_USERNAME:sa}
     password: ${QUICKTTS_DB_PASSWORD:}
   flyway:
-    # 비어 있지 않은데 마이그레이션 기록이 없는 DB 에 붙으면 켜지지 않는다. 잘못 붙은 DB 를 V1 을 건너뛴 채 쓰는 일을 막는다(ADR 0073).
+    # 비어 있지 않은데 마이그레이션 기록이 없는 DB 에 붙으면 켜지지 않는다. 잘못 붙은 DB 를 V1 을 건너뛴 채 쓰는 일을 막는다.
     # Flyway 를 넣기 전(2026-10-18) schema.sql 로 만든 옛 H2 파일만 처음 한 번 QUICKTTS_FLYWAY_BASELINE_ON_MIGRATE=true 로 켠다.
     # 마이그레이션은 늘리기와 줄이기를 다른 판에 나눈다: 지우거나 이름을 바꾸는 파일은 V<n>__contract_<설명>.sql (MigrationRulesTest).
     baseline-on-migrate: ${QUICKTTS_FLYWAY_BASELINE_ON_MIGRATE:false}
   http:
     serviceclient:
-      # 음성을 만드는 synthesis 서비스의 주소와 시간 제한 (ADR 0065).
+      # 음성을 만드는 synthesis 서비스의 주소와 시간 제한.
       # 기본값은 개발 PC 에서 bootRun 으로 함께 띄운 synthesis 서비스(8082)다. compose 와 쿠버네티스는 QUICKTTS_SYNTHESIS_URL 로 바꾼다.
-      # 시간 제한은 안쪽일수록 짧다: synthesis 엔진 4초(+대신 읽기 3초) < 봇 서버 8초 < 데스크톱 앱 10초 (ADR 0070).
+      # 시간 제한은 안쪽일수록 짧다: synthesis 엔진 4초(+대신 읽기 3초) < 봇 서버 8초 < 데스크톱 앱 10초.
       # 그래야 앱이 실패를 보여 준 뒤에 서버가 늦게 읽는 일이 없다.
       synthesis:
         base-url: ${QUICKTTS_SYNTHESIS_URL:http://localhost:8082}
@@ -47,7 +47,7 @@ server:
 management:
   server:
     # 쿠버네티스에서는 관리 포트를 따로 연다(예: MANAGEMENT_SERVER_PORT=8081). 그 포트는 클러스터 안에서만 닿으므로
-    # 프로브와 Prometheus 가 토큰 없이 부른다. 정하지 않으면(개발, compose) 8080 하나다 (ADR 0057).
+    # 프로브와 Prometheus 가 토큰 없이 부른다. 정하지 않으면(개발, compose) 8080 하나다.
     port: ${MANAGEMENT_SERVER_PORT:}
   endpoints:
     web:
@@ -67,21 +67,21 @@ management:
   otlp:
     metrics:
       export:
-        # 지표는 Prometheus 가 긁어 간다(ADR 0057). 추적용 OpenTelemetry 가 함께 들여오는 OTLP 지표 내보내기는 끈다.
+        # 지표는 Prometheus 가 긁어 간다. 추적용 OpenTelemetry 가 함께 들여오는 OTLP 지표 내보내기는 끈다.
         enabled: false
   tracing:
     sampling:
-      # 요청이 적어 모두 남긴다. 많아지면 낮춘다(예: 0.1). 추적은 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT 를 줄 때만 내보낸다 (ADR 0063).
+      # 요청이 적어 모두 남긴다. 많아지면 낮춘다(예: 0.1). 추적은 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT 를 줄 때만 내보낸다.
       probability: ${QUICKTTS_TRACING_SAMPLING:1.0}
   metrics:
     distribution:
-      # "빠름" 지표는 그래프 화면 없이 /actuator/metrics 에서도 보이게 중간값과 95% 값을 서버에서 계산해 둔다 (ADR 0053).
+      # "빠름" 지표는 그래프 화면 없이 /actuator/metrics 에서도 보이게 중간값과 95% 값을 서버에서 계산해 둔다.
       percentiles:
         quicktts.quickchat.speak: 0.5, 0.95
         quicktts.speech.queue.wait: 0.5, 0.95
 
 springdoc:
-  # 웹 API 문서. /v3/api-docs 가 OpenAPI JSON, /swagger-ui.html 이 화면이다. 토큰 없이 열린다(ADR 0054).
+  # 웹 API 문서. /v3/api-docs 가 OpenAPI JSON, /swagger-ui.html 이 화면이다. 토큰 없이 열린다.
   # 공개 서버에서 문서를 숨기려면 QUICKTTS_API_DOCS_ENABLED=false 로 둔다.
   api-docs:
     enabled: ${QUICKTTS_API_DOCS_ENABLED:true}
@@ -97,12 +97,12 @@ quicktts:
     # 누구나 초대할 수 있게 공개할 때 false 로 바꾼다.
     enabled: ${QUICKTTS_GUILD_ALLOWLIST_ENABLED:true}
   rate-limit:
-    # 웹 API 사용량 제한 (ADR 0069). 평소 쓰는 사람은 닿지 않는 값이다. 넘으면 429 와 Retry-After 로 답한다.
+    # 웹 API 사용량 제한. 평소 쓰는 사람은 닿지 않는 값이다. 넘으면 429 와 Retry-After 로 답한다.
     # 기기 토큰이 있는 요청은 디스코드 사용자마다 1분에 몇 번까지
     requests-per-minute: ${QUICKTTS_RATE_LIMIT_REQUESTS_PER_MINUTE:60}
     # 기기 등록은 보낸 곳(IP)마다 1분에 몇 번까지
     registrations-per-minute: ${QUICKTTS_RATE_LIMIT_REGISTRATIONS_PER_MINUTE:10}
   client:
-    # 이 서버가 받쳐 주는 가장 낮은 데스크톱 앱 판(예 0.3.0). 이보다 낮은 앱은 업데이트 안내를 띄운다 (ADR 0076).
+    # 이 서버가 받쳐 주는 가장 낮은 데스크톱 앱 판(예 0.3.0). 이보다 낮은 앱은 업데이트 안내를 띄운다.
     # 비워 두면 알리지 않는다. 올리기 전에 /actuator/prometheus 의 quicktts_client_requests_total 로 옛 판이 얼마나 남았는지 본다.
     minimum-version: ${QUICKTTS_MINIMUM_CLIENT_VERSION:}

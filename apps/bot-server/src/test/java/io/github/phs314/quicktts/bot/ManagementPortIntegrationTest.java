@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
  * 쿠버네티스처럼 관리 포트를 따로 열면, 프로브와 Prometheus 가 그 포트에서 토큰 없이 부르고
- * 웹 API 포트에서는 지금처럼 지표에 기기 토큰이 있어야 하는지 본다 (ADR 0057).
+ * 웹 API 포트에서는 지금처럼 지표에 기기 토큰이 있어야 하는지 본다.
  */
 @SpringBootTest(webEnvironment = RANDOM_PORT, properties = {
         "quicktts.discord.token=test-token",

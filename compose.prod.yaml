@@ -1,4 +1,4 @@
-# 이 PC 를 배포 서버로 쓸 때 compose.yaml 위에 덮어쓰는 설정 (ADR 0068).
+# 이 PC 를 배포 서버로 쓸 때 compose.yaml 위에 덮어쓰는 설정.
 #
 #   docker compose -f compose.yaml -f compose.prod.yaml --profile app --profile tunnel up -d
 #
@@ -10,9 +10,9 @@
 # - 컨테이너가 죽거나 PC 를 다시 켜면 저절로 다시 뜬다(Docker Desktop 이 로그인할 때 켜져 있어야 한다).
 # - 컨테이너 로그는 서비스마다 10MB 파일 3개까지만 남긴다.
 # - 추적 화면(otel-lgtm)은 띄우지 않는다.
-# - DB 를 하루에 한 번 QUICKTTS_BACKUP_DIR(기본 ./backups)에 덤프하고 14일치를 남긴다(ADR 0073).
+# - DB 를 하루에 한 번 QUICKTTS_BACKUP_DIR(기본 ./backups)에 덤프하고 14일치를 남긴다.
 #   이 폴더를 OneDrive·Google Drive 처럼 다른 곳에 올라가는 폴더로 두면 PC 가 망가져도 남는다.
-# - Prometheus 와 Alertmanager 가 고장을 디스코드 채널 웹훅(QUICKTTS_ALERT_DISCORD_WEBHOOK_URL)으로 알린다(ADR 0074).
+# - Prometheus 와 Alertmanager 가 고장을 디스코드 채널 웹훅(QUICKTTS_ALERT_DISCORD_WEBHOOK_URL)으로 알린다.
 #
 # .env 에 넣을 값은 .env.example 의 "배포" 부분에 있다.
 
@@ -47,7 +47,7 @@ services:
     environment:
       MYSQL_PWD: ${QUICKTTS_PROD_DB_PASSWORD:?.env 에 QUICKTTS_PROD_DB_PASSWORD 를 넣으세요}
       KEEP_DAYS: ${QUICKTTS_BACKUP_KEEP_DAYS:-14}
-      # 덤프가 실패하면 이 웹훅으로 바로 알린다(ADR 0074). Prometheus 는 이 컨테이너를 보지 않는다.
+      # 덤프가 실패하면 이 웹훅으로 바로 알린다. Prometheus 는 이 컨테이너를 보지 않는다.
       DISCORD_WEBHOOK_URL: ${QUICKTTS_ALERT_DISCORD_WEBHOOK_URL:?.env 에 QUICKTTS_ALERT_DISCORD_WEBHOOK_URL 을 넣으세요 (README 의 알림 받기)}
     volumes:
       - ${QUICKTTS_BACKUP_DIR:-./backups}:/backups
@@ -77,7 +77,7 @@ services:
     logging: *logging
     environment:
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: !reset null
-      # 상태 확인과 지표는 관리 포트에서 토큰 없이 연다. 이 포트는 compose 네트워크 안(Prometheus)에서만 닿는다(ADR 0057).
+      # 상태 확인과 지표는 관리 포트에서 토큰 없이 연다. 이 포트는 compose 네트워크 안(Prometheus)에서만 닿는다.
       MANAGEMENT_SERVER_PORT: "8081"
     ports: !reset []
     healthcheck:
@@ -114,7 +114,7 @@ services:
   otel-lgtm:
     profiles: !override [observability]
 
-  # 알림 (ADR 0074). Prometheus 가 두 서비스의 지표를 긁고 deploy/monitoring/alerts.yml 규칙이 맞으면
+  # 알림. Prometheus 가 두 서비스의 지표를 긁고 deploy/monitoring/alerts.yml 규칙이 맞으면
   # Alertmanager 가 디스코드 채널 웹훅으로 보낸다. 지표 화면은 이 PC 에서만 http://localhost:9090 .
   prometheus:
     image: prom/prometheus:v3.5.0

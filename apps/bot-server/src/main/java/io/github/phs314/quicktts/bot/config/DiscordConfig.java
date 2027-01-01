@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 디스코드 게이트웨이 연결. 샤드 수는 디스코드가 권하는 대로 정하므로 지금은 1개이고,
- * 봇이 들어간 디스코드 서버가 늘면 코드를 바꾸지 않고 샤드가 늘어난다 (ADR 0046).
+ * 봇이 들어간 디스코드 서버가 늘면 코드를 바꾸지 않고 샤드가 늘어난다.
  */
 @Configuration
 public class DiscordConfig {

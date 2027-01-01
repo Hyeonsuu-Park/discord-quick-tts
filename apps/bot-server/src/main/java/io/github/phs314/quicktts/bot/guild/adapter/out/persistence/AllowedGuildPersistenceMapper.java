@@ -4,7 +4,7 @@ import io.github.phs314.quicktts.bot.guild.domain.AllowedGuild;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 
 /**
- * {@link AllowedGuild} 애그리거트와 {@link AllowedGuildJpaEntity} 를 서로 바꾼다 (ADR 0038).
+ * {@link AllowedGuild} 애그리거트와 {@link AllowedGuildJpaEntity} 를 서로 바꾼다.
  */
 final class AllowedGuildPersistenceMapper {
 

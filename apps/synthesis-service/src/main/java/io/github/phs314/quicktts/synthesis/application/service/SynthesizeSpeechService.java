@@ -24,7 +24,7 @@ public class SynthesizeSpeechService implements SynthesizeSpeechUseCase {
         return AudioDto.from(synthesizeWithFallback(command.text(), command.voiceId()));
     }
 
-    /** 고른 목소리로 읽지 못하면 대신 읽을 목소리로 한 번만 더 읽어서, 아무 소리도 안 나는 일을 줄인다 (ADR 0085). */
+    /** 고른 목소리로 읽지 못하면 대신 읽을 목소리로 한 번만 더 읽어서, 아무 소리도 안 나는 일을 줄인다. */
     private Audio synthesizeWithFallback(SpokenText text, VoiceId voiceId) {
         try {
             return speechSynthesizerPort.synthesize(text, voiceId);

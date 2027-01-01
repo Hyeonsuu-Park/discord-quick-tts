@@ -1,4 +1,4 @@
-# 이 PC 배포(compose.prod.yaml)의 Prometheus 설정 (ADR 0074).
+# 이 PC 배포(compose.prod.yaml)의 Prometheus 설정.
 # 두 서비스의 관리 포트(8081)에서 지표를 긁고, 알림 규칙이 맞으면 Alertmanager 로 보낸다.
 global:
   scrape_interval: 30s

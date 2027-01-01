@@ -33,7 +33,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 /**
  * Flyway 를 넣기 전에는 서버가 켜질 때마다 schema.sql 을 돌렸다. 그렇게 만든 H2 파일 DB(개발용 data/, 예전 exe 의
  * ~/.discord-quick-tts/data/)를 지우지 않고 그대로 이어 쓰는지 본다. 이어 받을 때는 처음 한 번
- * {@code QUICKTTS_FLYWAY_BASELINE_ON_MIGRATE=true} 로 켠다. 기본값으로는 기록 없는 DB 에 붙지 않는다(ADR 0073).
+ * {@code QUICKTTS_FLYWAY_BASELINE_ON_MIGRATE=true} 로 켠다. 기본값으로는 기록 없는 DB 에 붙지 않는다.
  */
 class ExistingH2DatabaseMigrationTest {
 

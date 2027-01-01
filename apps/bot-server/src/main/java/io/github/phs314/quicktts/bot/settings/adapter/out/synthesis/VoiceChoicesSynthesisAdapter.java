@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientException;
 
 /**
- * synthesis 서비스에 엔진들이 낼 수 있는 목소리를 물어 고를 수 있는 목소리로 바꾼다 (ADR 0065).
- * 마지막으로 받은 목록을 들고 있다가 그것을 돌려주고, 1분마다 새로 받는다(ADR 0071).
+ * synthesis 서비스에 엔진들이 낼 수 있는 목소리를 물어 고를 수 있는 목소리로 바꾼다.
+ * 마지막으로 받은 목록을 들고 있다가 그것을 돌려주고, 1분마다 새로 받는다.
  * 그래서 {@code /목소리} 가 디스코드 이벤트 스레드에서 HTTP 를 기다리지 않고, synthesis 가 잠깐 없어도 목록을 보여 준다.
  * 한 번도 받지 못했을 때만 그 자리에서 묻는다.
  */

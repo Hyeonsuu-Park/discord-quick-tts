@@ -1,6 +1,6 @@
 name: 컨테이너 이미지
 
-# 서버 이미지를 만들어 GitHub Container Registry(ghcr.io)에 올린다 (ADR 0058, ADR 0072).
+# 서버 이미지를 만들어 GitHub Container Registry(ghcr.io)에 올린다.
 # 올리기 전에 amd64 이미지를 한 번 띄워 본다(scripts/smoke-image.sh).
 # - PR: 만들고 띄워 보기만 하고 올리지 않는다.
 # - main: CI(ci.yml)의 빌드·테스트가 통과한 뒤 CI 가 이 워크플로를 부른다.

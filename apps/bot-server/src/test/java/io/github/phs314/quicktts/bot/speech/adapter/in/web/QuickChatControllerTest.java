@@ -52,7 +52,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * 클라이언트가 안내 문구를 고르는 오류 코드가 응답 본문 맨 위의 code 속성에 실리는지 확인한다.
- * 실제 MVC, JSON 설정과 기기 토큰 인증 필터(ADR 0031)를 올리고, 유스케이스만 Mockito 로 바꾼다.
+ * 실제 MVC, JSON 설정과 기기 토큰 인증 필터를 올리고, 유스케이스만 Mockito 로 바꾼다.
  * 인증된 요청은 {@code Authorization: Bearer <기기 토큰>} 을 싣고, 그 토큰의 주인은 AUTHOR 다.
  */
 @WebMvcTest(QuickChatController.class)
@@ -120,7 +120,7 @@ class QuickChatControllerTest {
         assertThat(speakTimerCount("failure", ApiErrorCode.AUTHOR_NOT_IN_VOICE_CHANNEL)).isEqualTo(1);
     }
 
-    /** 알림 규칙(deploy/monitoring/alerts.yml)이 찾는 값이라 상수가 아니라 글자로 고정한다 (ADR 0074). */
+    /** 알림 규칙(deploy/monitoring/alerts.yml)이 찾는 값이라 상수가 아니라 글자로 고정한다. */
     @Test
     void 예상하지_못한_실패는_unexpected_failure_로_잰다() throws Exception {
         willThrow(new IllegalStateException("고장")).given(speak).speak(any());

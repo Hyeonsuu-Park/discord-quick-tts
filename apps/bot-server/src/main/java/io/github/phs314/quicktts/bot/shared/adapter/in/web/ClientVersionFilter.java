@@ -13,7 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 나눠 준 데스크톱 앱의 판을 다룬다 (ADR 0076).
+ * 나눠 준 데스크톱 앱의 판을 다룬다.
  * <ul>
  *   <li>{@code /api} 응답마다 이 서버가 받쳐 주는 가장 낮은 앱 판을 {@link QuickTtsApi#MINIMUM_CLIENT_VERSION_HEADER} 로 알린다.
  *       인증 전에 붙이므로 401, 429 응답에도 붙는다.</li>

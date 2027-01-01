@@ -33,7 +33,7 @@ public class AddToAllowlistService implements AddToAllowlistUseCase {
         Instant now = clock.instant();
         boolean added = allowedGuildPort.saveIfAbsent(AllowedGuild.allow(command.guildId(), now));
         if (guildAllowlistConfigPort.isEnabled()) {
-            // 봇 주인이 직접 정하기 시작했으므로, 나중에 모두 빼도 처음 켠 것으로 보고 다시 채우지 않는다 (ADR 0083).
+            // 봇 주인이 직접 정하기 시작했으므로, 나중에 모두 빼도 처음 켠 것으로 보고 다시 채우지 않는다.
             allowlistSeedPort.markSeeded(now);
         }
         auditPort.record(AuditEvent.success("allowlist.added").by(command.requester())

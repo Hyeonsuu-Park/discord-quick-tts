@@ -354,7 +354,7 @@ class QuickTtsApiIntegrationTest {
 
     /**
      * 컨트롤러에서 만든 API 문서가 저장소의 {@code libs/api-contract/openapi.json} 과 같은지 본다.
-     * CI 는 main 의 이 파일과 PR 의 이 파일을 비교해 나눠 준 앱을 깨는 변경을 막는다 (ADR 0076).
+     * CI 는 main 의 이 파일과 PR 의 이 파일을 비교해 나눠 준 앱을 깨는 변경을 막는다.
      * API 를 바꿨으면 {@code ./gradlew :apps:bot-server:test --tests '*QuickTtsApiIntegrationTest*' -PupdateOpenApi} 로
      * 파일을 다시 만들어 함께 커밋한다.
      */

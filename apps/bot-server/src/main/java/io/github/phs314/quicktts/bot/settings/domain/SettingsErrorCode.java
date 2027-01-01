@@ -4,7 +4,7 @@ import io.github.phs314.quicktts.bot.shared.domain.ErrorCode;
 import io.github.phs314.quicktts.bot.shared.domain.ErrorKind;
 
 /**
- * 사용자 설정을 보거나 바꾸지 못하는 까닭 (ADR 0084).
+ * 사용자 설정을 보거나 바꾸지 못하는 까닭.
  */
 public enum SettingsErrorCode implements ErrorCode {
 

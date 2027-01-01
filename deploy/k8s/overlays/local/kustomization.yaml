@@ -1,4 +1,4 @@
-# 현수 PC 의 k3d 클러스터 (ADR 0059).
+# 현수 PC 의 k3d 클러스터.
 #   1. secrets.env.example, mysql.env.example 을 .example 을 뗀 이름으로 복사해 값을 채운다 (커밋되지 않는다).
 #      디스코드 토큰은 개발용 봇 것을 쓴다. 배포 봇이나 bootRun 과 같은 토큰으로 동시에 켜지 않는다.
 #   2. kubectl apply -k deploy/k8s/overlays/local

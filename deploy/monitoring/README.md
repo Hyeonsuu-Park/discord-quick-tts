@@ -1,6 +1,6 @@
 # 모니터링
 
-봇 서버와 synthesis 서비스의 지표를 Prometheus 로 모으고 Grafana 로 봅니다 ([ADR 0063](../../docs/adr/0063-observability-prometheus-grafana-and-tracing.md)). 우리가 만든 것은 Kustomize(`deploy/k8s`), 남이 만든 것은 그쪽 Helm 차트에 값 파일만 둡니다.
+봇 서버와 synthesis 서비스의 지표를 Prometheus 로 모으고 Grafana 로 봅니다. 우리가 만든 것은 Kustomize(`deploy/k8s`), 남이 만든 것은 그쪽 Helm 차트에 값 파일만 둡니다.
 
 | 폴더 | 내용 |
 | --- | --- |
