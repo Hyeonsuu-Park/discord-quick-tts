@@ -17,4 +17,4 @@ jobs:
     name: 타입 라벨 달기
     runs-on: ubuntu-latest
     steps:
-      - uses: release-drafter/release-drafter/autolabeler@v7
+      - uses: release-drafter/release-drafter/autolabeler@v8
