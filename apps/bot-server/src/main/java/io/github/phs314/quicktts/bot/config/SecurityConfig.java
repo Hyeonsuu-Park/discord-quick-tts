@@ -11,6 +11,7 @@ import io.github.phs314.quicktts.bot.shared.adapter.in.web.RateLimitFilter;
 import io.github.phs314.quicktts.bot.shared.adapter.in.web.RateLimitProperties;
 import io.github.phs314.quicktts.bot.shared.application.port.out.AuditPort;
 import io.micrometer.core.instrument.MeterRegistry;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -52,6 +53,8 @@ public class SecurityConfig {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                        // 이미 실패한 요청에 오류 응답을 쓰는 길이다. 막으면 서버 오류가 401 로 바뀌어 앱이 기기 토큰을 지운다.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(managementPort).permitAll()
                         .requestMatchers(HttpMethod.POST, QuickTtsApi.DEVICES_PATH).permitAll()
                         .requestMatchers(HttpMethod.GET, QuickTtsApi.HEALTH_PATH, QuickTtsApi.HEALTH_PATH + "/**").permitAll()

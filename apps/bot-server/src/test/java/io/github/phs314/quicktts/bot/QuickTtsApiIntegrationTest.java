@@ -1,7 +1,9 @@
 package io.github.phs314.quicktts.bot;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
@@ -19,6 +21,7 @@ import io.github.phs314.quicktts.bot.identity.application.port.in.IssuePairingCo
 import io.github.phs314.quicktts.bot.identity.application.port.in.UnlinkAllDevicesUseCase;
 import io.github.phs314.quicktts.bot.identity.application.port.in.command.IssuePairingCodeCommand;
 import io.github.phs314.quicktts.bot.identity.application.port.in.command.UnlinkAllDevicesCommand;
+import io.github.phs314.quicktts.bot.identity.application.port.out.DevicePort;
 import io.github.phs314.quicktts.bot.speech.application.port.in.ChangeVoiceUseCase;
 import io.github.phs314.quicktts.bot.speech.application.port.in.command.ChangeVoiceCommand;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeVoiceChoicesPort;
@@ -35,6 +38,7 @@ import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,13 +48,17 @@ import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.sharding.ShardManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.cfg.JsonNodeFeature;
@@ -97,6 +105,10 @@ class QuickTtsApiIntegrationTest {
 
     @TestBean(methodName = "voices")
     VoiceChoicesPort voiceChoicesPort;
+
+    /** 진짜 저장소를 그대로 쓰고, DB 가 실패하는 테스트에서만 예외를 던지게 한다. */
+    @MockitoSpyBean
+    DevicePort devicePort;
 
     @LocalServerPort
     int port;
@@ -224,6 +236,35 @@ class QuickTtsApiIntegrationTest {
                 .expectStatus().isUnauthorized()
                 .expectBody().jsonPath("$.code").isEqualTo(ApiErrorCode.INVALID_DEVICE_TOKEN);
         assertThat(PLAYER.actions()).isEmpty();
+    }
+
+    /** 401 로 답하면 데스크톱 앱이 멀쩡한 기기 토큰을 지우고 다시 연결하게 한다. */
+    @Test
+    void 기기_토큰을_확인하다가_DB_가_실패하면_401_이_아니라_500_과_unexpected_failure() {
+        String token = registerDevice(newUser());
+        doThrow(new DataAccessResourceFailureException("DB 에 닿지 못했습니다."))
+                .when(devicePort).findByTokenHash(any());
+
+        sendQuickChat(token, "안녕")
+                .expectStatus().isEqualTo(500)
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.code").isEqualTo(ApiErrorCode.UNEXPECTED_FAILURE)
+                .jsonPath("$.instance").isEqualTo(QuickTtsApi.QUICK_CHAT_PATH)
+                .jsonPath("$.detail").isEqualTo("봇 서버가 요청을 처리하지 못했습니다.");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/" + QuickTtsApi.MY_VOICE_CHANNEL_PATH, "//"})
+    void 보안_방화벽이_막은_주소는_401_이_아니라_400_과_invalid_request(String path) {
+        String token = registerDevice(newUser());
+
+        client.get().uri(URI.create("http://localhost:" + port + path))
+                .header(HttpHeaders.AUTHORIZATION, QuickTtsApi.BEARER_PREFIX + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody().jsonPath("$.code").isEqualTo(ApiErrorCode.INVALID_REQUEST);
     }
 
     @Test
