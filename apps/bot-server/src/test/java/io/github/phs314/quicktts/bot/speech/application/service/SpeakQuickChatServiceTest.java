@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.phs314.quicktts.bot.speech.application.exception.AuthorNotInVoiceChannelException;
 import io.github.phs314.quicktts.bot.speech.application.exception.BotCannotJoinVoiceChannelException;
+import io.github.phs314.quicktts.bot.speech.application.exception.SpeechQueueFullException;
+import io.github.phs314.quicktts.bot.speech.application.exception.UnplayableAudioException;
 import io.github.phs314.quicktts.bot.speech.application.exception.VoiceChannelInUseException;
 import io.github.phs314.quicktts.bot.speech.application.port.in.command.SpeakQuickChatCommand;
 import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannelDto;
@@ -13,6 +15,8 @@ import io.github.phs314.quicktts.bot.speech.application.port.out.FakeSpeechPlaye
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeTextToSpeechPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeUserVoicePort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeVoiceStatePort;
+import io.github.phs314.quicktts.bot.speech.domain.BotVoiceState;
+import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.ChannelId;
 import io.github.phs314.quicktts.bot.speech.domain.vo.QuickChatMessage;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
@@ -20,6 +24,7 @@ import io.github.phs314.quicktts.bot.shared.domain.InvalidDomainValueException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 class SpeakQuickChatServiceTest {
@@ -141,7 +146,7 @@ class SpeakQuickChatServiceTest {
         discord.enter(AUTHOR, GENERAL);
         SpeakQuickChatService failingToJoin = new SpeakQuickChatService(discord, tts, new FakeSpeechPlayerPort() {
             @Override
-            public void join(VoiceChannel channel) {
+            public void speak(VoiceChannel channel, Audio audio) {
                 throw new BotCannotJoinVoiceChannelException(channel, null);
             }
         }, states, voices);
@@ -149,6 +154,89 @@ class SpeakQuickChatServiceTest {
         assertThatThrownBy(() -> failingToJoin.speak(command(AUTHOR, "안녕")))
                 .isInstanceOf(BotCannotJoinVoiceChannelException.class);
         assertThat(states.channelOf(GUILD)).isEmpty();
+    }
+
+    @Test
+    void 음성을_만드는_동안_보낸_사람이_나가면_채널에_들어가지_않는다() {
+        discord.enter(AUTHOR, GENERAL);
+        SpeakQuickChatService leftMeanwhile = whileSynthesizing(() -> discord.empty(GENERAL.channel()));
+
+        assertThatThrownBy(() -> leftMeanwhile.speak(command(AUTHOR, "안녕")))
+                .isInstanceOf(AuthorNotInVoiceChannelException.class);
+        assertThat(player.actions()).isEmpty();
+        assertThat(states.channelOf(GUILD)).isEmpty();
+    }
+
+    @Test
+    void 음성을_만드는_동안_같은_서버의_다른_채널로_옮기면_옮긴_채널에서_읽는다() {
+        discord.enter(AUTHOR, GENERAL);
+        SpeakQuickChatService movedMeanwhile = whileSynthesizing(() -> discord.enter(AUTHOR, GAME));
+
+        movedMeanwhile.speak(command(AUTHOR, "안녕"));
+
+        assertThat(player.actions()).containsExactly("join:3", "play:fake:sunhi:안녕");
+        assertThat(states.channelOf(GUILD)).contains(GAME.channel());
+    }
+
+    @Test
+    void 음성을_만드는_동안_다른_디스코드_서버로_옮기면_어느_쪽에서도_읽지_않는다() {
+        discord.enter(AUTHOR, GENERAL);
+        SpeakQuickChatService movedMeanwhile = whileSynthesizing(() -> discord.enter(AUTHOR, OTHER_SERVER));
+
+        assertThatThrownBy(() -> movedMeanwhile.speak(command(AUTHOR, "안녕")))
+                .isInstanceOf(AuthorNotInVoiceChannelException.class);
+        assertThat(player.actions()).isEmpty();
+    }
+
+    @Test
+    void 옮기기로_정한_뒤_원래_채널에_사람이_들어와도_정한_대로_읽는다() {
+        discord.enter(FRIEND, GAME);
+        speak(FRIEND, "먼저");
+        discord.enter(AUTHOR, GENERAL);
+        AtomicInteger checks = new AtomicInteger();
+        FakeVoiceStatePort refilledAfterFirstCheck = new FakeVoiceStatePort() {
+            @Override
+            public boolean hasHumanMembers(VoiceChannel channel) {
+                return checks.getAndIncrement() > 0;
+            }
+        };
+        refilledAfterFirstCheck.enter(AUTHOR, GENERAL);
+
+        new SpeakQuickChatService(refilledAfterFirstCheck, tts, player, states, voices).speak(command(AUTHOR, "안녕"));
+
+        assertThat(player.actions()).endsWith("join:2", "play:fake:sunhi:안녕");
+        assertThat(states.channelOf(GUILD)).contains(GENERAL.channel());
+    }
+
+    @Test
+    void 재생할_수_없는_음성이면_채널에_들어가지_않는다() {
+        discord.enter(AUTHOR, GENERAL);
+        player.unplayable(true);
+
+        assertThatThrownBy(() -> speak(AUTHOR, "안녕")).isInstanceOf(UnplayableAudioException.class);
+        assertThat(player.actions()).isEmpty();
+        assertThat(states.channelOf(GUILD)).isEmpty();
+    }
+
+    @Test
+    void 읽을_차례가_꽉_찼으면_채널을_옮기지_않는다() {
+        discord.enter(FRIEND, GAME);
+        speak(FRIEND, "먼저");
+        discord.empty(GAME.channel());
+        discord.enter(AUTHOR, GENERAL);
+        player.waiting(BotVoiceState.MAX_WAITING);
+
+        assertThatThrownBy(() -> speak(AUTHOR, "안녕")).isInstanceOf(SpeechQueueFullException.class);
+        assertThat(player.actions()).containsExactly("join:3", "play:fake:sunhi:먼저");
+        assertThat(states.channelOf(GUILD)).contains(GAME.channel());
+    }
+
+    /** 음성을 만드는 동안 {@code meanwhile} 이 일어난다. */
+    private SpeakQuickChatService whileSynthesizing(Runnable meanwhile) {
+        return new SpeakQuickChatService(discord, (text, voiceId) -> {
+            meanwhile.run();
+            return tts.synthesize(text, voiceId);
+        }, player, states, voices);
     }
 
     private void speak(DiscordUserId author, String message) {

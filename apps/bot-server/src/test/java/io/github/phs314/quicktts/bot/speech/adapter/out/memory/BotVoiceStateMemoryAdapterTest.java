@@ -24,7 +24,7 @@ class BotVoiceStateMemoryAdapterTest {
         VoiceChannel general = new VoiceChannel(GUILD, new ChannelId(2L));
         repository.withLockedState(GUILD, state -> {
             assertThat(state.channel()).isEmpty();
-            state.join(general, channel -> false);
+            state.join(general);
         });
 
         repository.withLockedState(GUILD, state -> assertThat(state.channel()).contains(general));
@@ -33,7 +33,7 @@ class BotVoiceStateMemoryAdapterTest {
     @Test
     void 채널이_없는_상태는_기억하지_않는다() {
         VoiceChannel general = new VoiceChannel(GUILD, new ChannelId(2L));
-        repository.withLockedState(GUILD, state -> state.join(general, channel -> false));
+        repository.withLockedState(GUILD, state -> state.join(general));
         assertThat(repository.remembers(GUILD)).isTrue();
 
         repository.withLockedState(GUILD, BotVoiceState::clear);
@@ -55,7 +55,7 @@ class BotVoiceStateMemoryAdapterTest {
         assertThat(holding.await(5, TimeUnit.SECONDS)).isTrue();
 
         CompletableFuture<Void> waiting = CompletableFuture.runAsync(
-                () -> repository.withLockedState(GUILD, state -> state.join(general, channel -> false)));
+                () -> repository.withLockedState(GUILD, state -> state.join(general)));
         release.countDown();
         first.get(5, TimeUnit.SECONDS);
         waiting.get(5, TimeUnit.SECONDS);

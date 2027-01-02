@@ -1,5 +1,6 @@
 package io.github.phs314.quicktts.bot.speech.application.port.out;
 
+import io.github.phs314.quicktts.bot.speech.application.exception.UnplayableAudioException;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.ChannelId;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
@@ -15,6 +16,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class FakeSpeechPlayerPort implements SpeechPlayerPort {
 
     private final List<String> actions = new CopyOnWriteArrayList<>();
+    private volatile boolean unplayable;
+    private volatile int waiting;
 
     public List<String> actions() {
         return List.copyOf(actions);
@@ -22,16 +25,32 @@ public class FakeSpeechPlayerPort implements SpeechPlayerPort {
 
     public void reset() {
         actions.clear();
+        unplayable = false;
+        waiting = 0;
+    }
+
+    /** 켜 두면 받은 음성이 재생할 수 없는 형식인 것처럼 실패한다. */
+    public void unplayable(boolean unplayable) {
+        this.unplayable = unplayable;
+    }
+
+    /** 읽을 차례를 기다리는 문장이 이만큼 있는 것처럼 군다. */
+    public void waiting(int waiting) {
+        this.waiting = waiting;
     }
 
     @Override
-    public void join(VoiceChannel channel) {
+    public void speak(VoiceChannel channel, Audio audio) {
+        if (unplayable) {
+            throw new UnplayableAudioException("테스트용 재생할 수 없는 음성입니다.");
+        }
         actions.add("join:" + channel.channelId().value());
+        actions.add("play:" + new String(audio.content(), StandardCharsets.UTF_8));
     }
 
     @Override
-    public void play(GuildId guildId, Audio audio) {
-        actions.add("play:" + new String(audio.content(), StandardCharsets.UTF_8));
+    public int waitingCount(GuildId guildId) {
+        return waiting;
     }
 
     @Override

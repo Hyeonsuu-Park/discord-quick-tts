@@ -50,12 +50,25 @@ public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
         playerManager.shutdown();
     }
 
+    @Override
+    public void speak(VoiceChannel channel, Audio audio) {
+        // 재생할 수 없는 음성이면 채널에 들어가기 전에 실패한다.
+        AudioTrack track = toTrack(audio);
+        join(channel);
+        queueOf(channel.guildId()).enqueue(track);
+    }
+
+    @Override
+    public int waitingCount(GuildId guildId) {
+        GuildSpeechQueue queue = queues.get(guildId);
+        return queue == null ? 0 : queue.waitingCount();
+    }
+
     /**
      * @throws BotCannotJoinVoiceChannelException 채널을 찾지 못했거나(방금 지워졌거나 디스코드에 다시 붙는 중) 들어갈 권한이 없을 때.
      *                                            조용히 넘어가면 앱은 성공을 보는데 소리가 나지 않는다
      */
-    @Override
-    public void join(VoiceChannel channel) {
+    private void join(VoiceChannel channel) {
         Guild guild = shardManager.getGuildById(channel.guildId().value());
         AudioChannel audioChannel = guild == null ? null : guild.getChannelById(AudioChannel.class, channel.channelId().value());
         if (audioChannel == null) {
@@ -73,11 +86,6 @@ public class SpeechPlayerDiscordAdapter implements SpeechPlayerPort {
                 throw new BotCannotJoinVoiceChannelException(channel, e);
             }
         }
-    }
-
-    @Override
-    public void play(GuildId guildId, Audio audio) {
-        queueOf(guildId).enqueue(toTrack(audio));
     }
 
     @Override

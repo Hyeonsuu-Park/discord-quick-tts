@@ -52,6 +52,6 @@ class SyncBotVoiceStateServiceTest {
     }
 
     private void join(VoiceChannel channel) {
-        states.withLockedState(GUILD, state -> state.join(channel, other -> false));
+        states.withLockedState(GUILD, state -> state.join(channel));
     }
 }

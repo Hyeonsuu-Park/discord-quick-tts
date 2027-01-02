@@ -63,7 +63,7 @@
 ```
 apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 ├── speech/
-│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트), SpeechErrorCode
+│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트), SpeakDecision (읽어도 되는지), SpeechErrorCode
 │   │   ├── normalization/      TextNormalizer (읽기 다듬기 규칙, 도메인 서비스)
 │   │   └── vo/                 QuickChatMessage, SpokenText, VoiceChannel, ChannelId, Audio (값 객체)
 │   ├── application/

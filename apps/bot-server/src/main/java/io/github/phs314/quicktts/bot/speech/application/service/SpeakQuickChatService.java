@@ -1,6 +1,7 @@
 package io.github.phs314.quicktts.bot.speech.application.service;
 
 import io.github.phs314.quicktts.bot.speech.application.exception.AuthorNotInVoiceChannelException;
+import io.github.phs314.quicktts.bot.speech.application.exception.SpeechQueueFullException;
 import io.github.phs314.quicktts.bot.speech.application.exception.VoiceChannelInUseException;
 import io.github.phs314.quicktts.bot.speech.application.port.in.SpeakQuickChatUseCase;
 import io.github.phs314.quicktts.bot.speech.application.port.in.command.SpeakQuickChatCommand;
@@ -15,6 +16,8 @@ import io.github.phs314.quicktts.bot.speech.domain.normalization.TextNormalizer;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.SpokenText;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
+import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
+import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,23 +35,43 @@ public class SpeakQuickChatService implements SpeakQuickChatUseCase {
     @Override
     public void speak(SpeakQuickChatCommand command) {
         SpokenText text = TextNormalizer.normalize(command.message());
-        VoiceChannel channel = voiceStatePort.findUserVoiceChannel(command.author())
-                .map(VoiceChannelDto::channel)
-                .orElseThrow(() -> new AuthorNotInVoiceChannelException(command.author()));
+        GuildId guildId = currentChannelOf(command.author()).guildId();
 
         VoiceId voiceId = userVoicePort.getVoiceId(command.author());
         Audio audio = textToSpeechPort.synthesize(text, voiceId);
 
         // 같은 디스코드 서버에서는 채널 정하기와 재생 순서 넣기가 한 번에 하나씩 일어나서 다른 채널의 요청이 끼어들지 못한다.
-        botVoiceStatePort.withLockedState(channel.guildId(), state -> {
-            if (!state.canJoin(channel, voiceStatePort::hasHumanMembers)) {
-                throw inUseException(state);
+        botVoiceStatePort.withLockedState(guildId, state -> {
+            VoiceChannel channel = channelAfterSynthesis(command.author(), guildId);
+            switch (state.decideToSpeakIn(channel, voiceStatePort::hasHumanMembers, speechPlayerPort.waitingCount(guildId))) {
+                case CHANNEL_IN_USE -> throw inUseException(state);
+                case QUEUE_FULL -> throw new SpeechQueueFullException(BotVoiceState.MAX_WAITING);
+                case ALLOWED -> {
+                    // 읽지 못하면(권한 없음, 재생할 수 없는 음성 등) 예외가 나서 상태는 그대로 남는다.
+                    speechPlayerPort.speak(channel, audio);
+                    state.join(channel);
+                }
             }
-            // 들어가지 못하면(권한 없음 등) 예외가 나서 상태는 그대로 남는다.
-            speechPlayerPort.join(channel);
-            state.join(channel, voiceStatePort::hasHumanMembers);
-            speechPlayerPort.play(channel.guildId(), audio);
         });
+    }
+
+    /**
+     * 음성을 만드는 몇 초 사이에 보낸 사람이 나가거나 옮겼을 수 있어서 다시 본다. 다른 디스코드 서버로 옮겼으면
+     * 엉뚱한 사람들에게 읽어 주지 않도록 채널에 없는 것으로 다룬다.
+     * 잠금 안에서 불러야 한다. 밖에서 보면 그 직후에 나갔다는 소식이 먼저 처리되어 봇이 빈 채널에 들어간다.
+     */
+    private VoiceChannel channelAfterSynthesis(DiscordUserId author, GuildId guildId) {
+        VoiceChannel channel = currentChannelOf(author);
+        if (!channel.guildId().equals(guildId)) {
+            throw new AuthorNotInVoiceChannelException(author);
+        }
+        return channel;
+    }
+
+    private VoiceChannel currentChannelOf(DiscordUserId author) {
+        return voiceStatePort.findUserVoiceChannel(author)
+                .map(VoiceChannelDto::channel)
+                .orElseThrow(() -> new AuthorNotInVoiceChannelException(author));
     }
 
     private VoiceChannelInUseException inUseException(BotVoiceState state) {

@@ -55,6 +55,6 @@ class LeaveEmptyVoiceChannelServiceTest {
 
     private void join(VoiceChannelDto details) {
         discord.enter(USER, details);
-        states.withLockedState(GUILD, state -> state.join(details.channel(), discord::hasHumanMembers));
+        states.withLockedState(GUILD, state -> state.join(details.channel()));
     }
 }
