@@ -9,16 +9,19 @@ import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannel
 import io.github.phs314.quicktts.bot.speech.application.port.out.BotVoiceStatePort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.SpeechPlayerPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.TextToSpeechPort;
-import io.github.phs314.quicktts.bot.speech.application.port.out.UserVoicePort;
+import io.github.phs314.quicktts.bot.speech.application.port.out.UserSettingsPort;
+import io.github.phs314.quicktts.bot.speech.application.port.out.VoiceChoicesPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.VoiceStatePort;
 import io.github.phs314.quicktts.bot.speech.domain.BotVoiceState;
+import io.github.phs314.quicktts.bot.speech.domain.UserSettings;
 import io.github.phs314.quicktts.bot.speech.domain.normalization.TextNormalizer;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.SpokenText;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
-import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
+import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceId;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -30,15 +33,15 @@ public class SpeakQuickChatService implements SpeakQuickChatUseCase {
     private final TextToSpeechPort textToSpeechPort;
     private final SpeechPlayerPort speechPlayerPort;
     private final BotVoiceStatePort botVoiceStatePort;
-    private final UserVoicePort userVoicePort;
+    private final UserSettingsPort userSettingsPort;
+    private final VoiceChoicesPort voiceChoicesPort;
 
     @Override
     public void speak(SpeakQuickChatCommand command) {
         SpokenText text = TextNormalizer.normalize(command.message());
         GuildId guildId = currentChannelOf(command.author()).guildId();
 
-        VoiceId voiceId = userVoicePort.getVoiceId(command.author());
-        Audio audio = textToSpeechPort.synthesize(text, voiceId);
+        Audio audio = textToSpeechPort.synthesize(text, voiceOf(command.author()));
 
         // 같은 디스코드 서버에서는 채널 정하기와 재생 순서 넣기가 한 번에 하나씩 일어나서 다른 채널의 요청이 끼어들지 못한다.
         botVoiceStatePort.withLockedState(guildId, state -> {
@@ -53,6 +56,11 @@ public class SpeakQuickChatService implements SpeakQuickChatUseCase {
                 }
             }
         });
+    }
+
+    private VoiceId voiceOf(DiscordUserId author) {
+        Optional<VoiceId> chosen = userSettingsPort.find(author).flatMap(UserSettings::voiceId);
+        return voiceChoicesPort.getVoiceChoices().chosenOrDefault(chosen).id();
     }
 
     /**

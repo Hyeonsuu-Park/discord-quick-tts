@@ -19,10 +19,10 @@ import io.github.phs314.quicktts.bot.identity.application.port.in.IssuePairingCo
 import io.github.phs314.quicktts.bot.identity.application.port.in.UnlinkAllDevicesUseCase;
 import io.github.phs314.quicktts.bot.identity.application.port.in.command.IssuePairingCodeCommand;
 import io.github.phs314.quicktts.bot.identity.application.port.in.command.UnlinkAllDevicesCommand;
-import io.github.phs314.quicktts.bot.settings.application.port.in.ChangeVoiceUseCase;
-import io.github.phs314.quicktts.bot.settings.application.port.in.command.ChangeVoiceCommand;
-import io.github.phs314.quicktts.bot.settings.application.port.out.FakeVoiceChoicesPort;
-import io.github.phs314.quicktts.bot.settings.application.port.out.VoiceChoicesPort;
+import io.github.phs314.quicktts.bot.speech.application.port.in.ChangeVoiceUseCase;
+import io.github.phs314.quicktts.bot.speech.application.port.in.command.ChangeVoiceCommand;
+import io.github.phs314.quicktts.bot.speech.application.port.out.FakeVoiceChoicesPort;
+import io.github.phs314.quicktts.bot.speech.application.port.out.VoiceChoicesPort;
 import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannelDto;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeSpeechPlayerPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeTextToSpeechPort;

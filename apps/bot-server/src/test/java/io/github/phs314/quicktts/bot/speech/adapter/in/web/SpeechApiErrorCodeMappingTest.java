@@ -20,7 +20,8 @@ class SpeechApiErrorCodeMappingTest {
                 SpeechErrorCode.VOICE_CHANNEL_IN_USE, ApiErrorCode.VOICE_CHANNEL_IN_USE,
                 SpeechErrorCode.BOT_CANNOT_JOIN_VOICE_CHANNEL, ApiErrorCode.BOT_CANNOT_JOIN_VOICE_CHANNEL,
                 SpeechErrorCode.SPEECH_QUEUE_FULL, ApiErrorCode.SPEECH_QUEUE_FULL,
-                SpeechErrorCode.USER_VOICE_UNAVAILABLE, ApiErrorCode.SPEECH_SYNTHESIS_FAILED,
+                SpeechErrorCode.UNKNOWN_VOICE, ApiErrorCode.UNKNOWN_VOICE,
+                SpeechErrorCode.VOICE_CHOICES_UNAVAILABLE, ApiErrorCode.SPEECH_SYNTHESIS_FAILED,
                 SpeechErrorCode.SPEECH_SYNTHESIS_FAILED, ApiErrorCode.SPEECH_SYNTHESIS_FAILED,
                 SpeechErrorCode.UNPLAYABLE_AUDIO, ApiErrorCode.SPEECH_SYNTHESIS_FAILED);
 

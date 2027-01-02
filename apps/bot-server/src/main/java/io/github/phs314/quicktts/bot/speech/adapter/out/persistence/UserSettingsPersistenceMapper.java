@@ -1,0 +1,20 @@
+package io.github.phs314.quicktts.bot.speech.adapter.out.persistence;
+
+import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
+import io.github.phs314.quicktts.bot.speech.domain.UserSettings;
+import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceId;
+
+final class UserSettingsPersistenceMapper {
+
+    private UserSettingsPersistenceMapper() {
+    }
+
+    static UserSettingsJpaEntity toEntity(UserSettings settings) {
+        return new UserSettingsJpaEntity(settings.userId().value(), settings.voiceId().map(VoiceId::value).orElse(null));
+    }
+
+    static UserSettings toDomain(UserSettingsJpaEntity entity) {
+        return new UserSettings(new DiscordUserId(entity.getDiscordUserId()),
+                entity.getVoiceId() == null ? null : new VoiceId(entity.getVoiceId()));
+    }
+}

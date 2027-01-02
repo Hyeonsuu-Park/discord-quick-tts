@@ -1,6 +1,6 @@
 # discord-quick-tts
 
-디스코드 사용자가 PC 에서 단축키로 띄운 입력창에 문장을 치면, 봇이 그 사용자가 있는 음성 채널에서 읽어 주는 서비스입니다. 문장을 읽어 주는 **speech**, 사용자가 고른 설정을 기억하는 **settings**, TTS 엔진으로 음성을 만드는 **synthesis**, PC 를 사용자에게 연결하는 **identity**, 봇이 머물 디스코드 서버를 정하는 **guild** 다섯 컨텍스트로 나뉩니다. synthesis 는 synthesis 서비스가, 나머지 넷은 봇 서버가 맡고, 봇 서버 안에서 함께 쓰는 말은 **shared** 에 둡니다.
+디스코드 사용자가 PC 에서 단축키로 띄운 입력창에 문장을 치면, 봇이 그 사용자가 있는 음성 채널에서 읽어 주는 서비스입니다. 문장을 사용자가 고른 목소리로 읽어 주는 **speech**, TTS 엔진으로 음성을 만드는 **synthesis**, PC 를 사용자에게 연결하는 **identity**, 봇이 머물 디스코드 서버를 정하는 **guild** 네 컨텍스트로 나뉩니다. synthesis 는 synthesis 서비스가, 나머지 셋은 봇 서버가 맡고, 봇 서버 안에서 함께 쓰는 말은 **shared** 에 둡니다.
 
 각 용어 옆 괄호는 코드에서 쓰는 이름입니다.
 
@@ -13,9 +13,6 @@ _Avoid_: 회원, 계정, 유저
 **디스코드 서버** (`GuildId`):
 디스코드 안의 서버 하나. speech 는 봇이 읽어 줄 곳으로, guild 는 봇이 머물러도 되는 곳으로 봅니다.
 _Avoid_: 길드, 그냥 "서버" (봇 서버와 헷갈림)
-
-**목소리 ID** (`VoiceId`):
-목소리 하나를 가리키는 식별자 (예: `edge:ko-KR-SunHiNeural`). settings 는 사용자가 고른 것으로, synthesis 는 낼 소리로, speech 는 읽을 때 넘기는 값으로 씁니다. 어느 엔진의 목소리인지는 synthesis 의 TTS 어댑터만 압니다.
 
 ## speech (핵심)
 
@@ -62,7 +59,8 @@ _Avoid_: 타임아웃, 강제 퇴장
 문장을 목소리로 만든 소리 결과물. 음성 채널에서 재생됩니다. synthesis 가 만들어 넘겨 주고, speech 는 틀기만 합니다.
 _Avoid_: 목소리, 오디오 파일, speech (컨텍스트 이름과 겹침)
 
-## settings (지원)
+**목소리 ID** (`VoiceId`):
+목소리 하나를 가리키는 식별자 (예: `edge:ko-KR-SunHiNeural`). speech 는 사용자가 고른 것으로, synthesis 는 낼 소리로 씁니다. 어느 엔진의 목소리인지는 synthesis 의 TTS 어댑터만 압니다.
 
 **사용자 설정** (`UserSettings`):
 디스코드 사용자 한 명이 고른 설정. 디스코드 앱의 사용자 설정(User Settings)처럼 사람마다 하나이고, 지금은 목소리 하나뿐입니다. 고른 적이 없는 사용자는 저장된 설정이 없고 모두 기본값으로 읽습니다.
@@ -81,7 +79,7 @@ _Avoid_: 환경설정, preference, 앱 설정 (봇 서버의 설정 값은 confi
 _Avoid_: 음성 (음성은 만들어진 결과물), 보이스, 화자
 
 **목소리 목록** (`VoiceCatalog`):
-엔진들이 지금 낼 수 있는 목소리들과, 그 가운데 기본 목소리와 대신 읽을 목소리. settings 는 이것을 받아 고를 수 있는 목소리로 씁니다.
+엔진들이 지금 낼 수 있는 목소리들과, 그 가운데 기본 목소리와 대신 읽을 목소리. speech 는 이것을 받아 고를 수 있는 목소리로 씁니다.
 
 **대신 읽을 목소리** (`fallbackVoiceId`):
 고른 목소리로 읽지 못했을 때 대신 쓰는 목소리. 지금은 Google 번역입니다. 이 목소리도 실패하면 읽지 못한 것입니다.
@@ -152,7 +150,7 @@ _Avoid_: 가입, 등록 (등록은 identity 의 말)
 ## 프로그램
 
 **봇 서버**:
-디스코드 봇과 quick chat 을 받는 쪽 프로그램. speech, settings, identity, guild 와 shared 를 한 프로세스에서 띄우고, 음성은 synthesis 서비스에 HTTP 로 부탁합니다.
+디스코드 봇과 quick chat 을 받는 쪽 프로그램. speech, identity, guild 와 shared 를 한 프로세스에서 띄우고, 음성은 synthesis 서비스에 HTTP 로 부탁합니다.
 _Avoid_: 그냥 "서버" (디스코드 서버와 헷갈림), 백엔드
 
 **synthesis 서비스**:
@@ -164,13 +162,11 @@ _Avoid_: 앱, 기기 (기기는 PC 자체)
 
 ## 관계
 
-- **speech → settings**: 문장을 읽기 전에 보낸 사람이 고른 목소리(없으면 기본 목소리)를 묻습니다.
-- **speech → synthesis**: 다듬은 문장과 목소리를 synthesis 서비스에 넘겨 음성을 받습니다. speech 는 엔진을 모릅니다.
-- **settings → synthesis**: 고를 수 있는 목소리와 기본 목소리를 synthesis 서비스에 묻습니다. synthesis 는 누가 무엇을 골랐는지 모릅니다.
+- **speech → synthesis**: 고를 수 있는 목소리와 기본 목소리를 묻고, 다듬은 문장과 목소리를 넘겨 음성을 받습니다. speech 는 엔진을 모르고, synthesis 는 누가 무엇을 골랐는지 모릅니다.
 - **speech → identity**: 없습니다. quick chat 을 보낸 사람은 기기 인증이 끝난 디스코드 사용자로 받고, 기기나 기기 토큰은 모릅니다.
 - **identity → speech**: 없습니다. identity 는 문장이나 목소리를 모릅니다.
 - **guild ↔ speech, identity**: 서로 모릅니다. 봇이 허용 목록 밖 디스코드 서버에서 나가면 speech 는 그곳에서 읽을 일이 없을 뿐입니다.
-- **모든 컨텍스트 → shared**: 사람은 디스코드 사용자로, 디스코드 서버는 `GuildId` 로, 목소리는 `VoiceId` 로 가리킵니다.
+- **모든 컨텍스트 → shared**: 사람은 디스코드 사용자로, 디스코드 서버는 `GuildId` 로 가리킵니다.
 
 ## 헷갈리기 쉬운 말
 

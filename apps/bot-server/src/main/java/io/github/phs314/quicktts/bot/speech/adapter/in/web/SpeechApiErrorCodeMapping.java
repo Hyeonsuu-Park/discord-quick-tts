@@ -21,8 +21,10 @@ class SpeechApiErrorCodeMapping implements ApiErrorCodeMapping {
             case VOICE_CHANNEL_IN_USE -> ApiErrorCode.VOICE_CHANNEL_IN_USE;
             case BOT_CANNOT_JOIN_VOICE_CHANNEL -> ApiErrorCode.BOT_CANNOT_JOIN_VOICE_CHANNEL;
             case SPEECH_QUEUE_FULL -> ApiErrorCode.SPEECH_QUEUE_FULL;
+            case UNKNOWN_VOICE -> ApiErrorCode.UNKNOWN_VOICE;
             // 사용자에게는 모두 "음성을 만들지 못함" 이라 같은 코드로 알린다.
-            case USER_VOICE_UNAVAILABLE, SPEECH_SYNTHESIS_FAILED, UNPLAYABLE_AUDIO -> ApiErrorCode.SPEECH_SYNTHESIS_FAILED;
+            case VOICE_CHOICES_UNAVAILABLE, SPEECH_SYNTHESIS_FAILED, UNPLAYABLE_AUDIO ->
+                    ApiErrorCode.SPEECH_SYNTHESIS_FAILED;
         };
     }
 }

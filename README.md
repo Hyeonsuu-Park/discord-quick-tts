@@ -50,51 +50,36 @@
 
 ## 봇 서버 구조 (바운디드 컨텍스트 + 헥사고날)
 
-봇 서버는 네 바운디드 컨텍스트로 나뉘고, 각 컨텍스트 안은 헥사고날(도메인 / 포트 / 어댑터)로 나뉩니다. 도메인 용어는 [CONTEXT.md](CONTEXT.md) 에 있습니다.
+봇 서버는 세 바운디드 컨텍스트로 나뉘고, 각 컨텍스트 안은 헥사고날(도메인 / 포트 / 어댑터)로 나뉩니다. 도메인 용어는 [CONTEXT.md](CONTEXT.md) 에 있습니다.
 
 | 컨텍스트 | 다루는 것 |
 | --- | --- |
-| `speech` (핵심) | 누가 무슨 문장을 어느 음성 채널에서 읽게 하나 |
-| `settings` (지원) | 사용자가 고른 설정 (지금은 `/목소리` 로 고른 목소리) |
+| `speech` (핵심) | 누가 무슨 문장을 어느 음성 채널에서 어떤 목소리로 읽게 하나 (`/목소리` 로 고른 목소리 포함) |
 | `identity` (지원) | 이 PC 가 어느 디스코드 사용자의 것인가 (`/연결` 코드 발급, 기기 등록, 기기 인증) |
 | `guild` (지원) | 봇이 어느 디스코드 서버에 머물러도 되나 (허용 목록, 봇 주인 확인) |
-| `shared` | 여러 컨텍스트가 함께 쓰는 공유 커널 (`DiscordUserId`, `GuildId`, `VoiceId`, 도메인 검증 예외) |
+| `shared` | 여러 컨텍스트가 함께 쓰는 공유 커널 (`DiscordUserId`, `GuildId`, 도메인 검증 예외) |
 
 ```
 apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 ├── speech/
-│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트), SpeakDecision (읽어도 되는지), SpeechErrorCode
+│   ├── domain/                 BotVoiceState (디스코드 서버별 봇 음성 상태, 애그리거트), UserSettings (사용자 설정, 애그리거트), SpeakDecision (읽어도 되는지), SpeechErrorCode, UnknownVoiceException
 │   │   ├── normalization/      TextNormalizer (읽기 다듬기 규칙, 도메인 서비스)
-│   │   └── vo/                 QuickChatMessage, SpokenText, VoiceChannel, ChannelId, Audio (값 객체)
+│   │   └── vo/                 QuickChatMessage, SpokenText, VoiceChannel, ChannelId, Audio, VoiceId, VoiceChoice, VoiceChoices (고를 수 있는 목소리와 기본 목소리) (값 객체)
 │   ├── application/
-│   │   ├── exception/          AuthorNotInVoiceChannel, VoiceChannelInUse, BotCannotJoinVoiceChannel, SpeechQueueFull, UserVoiceUnavailable, UnplayableAudio 예외
-│   │   ├── port/in/            SpeakQuickChat, FindCurrentUserVoiceChannel, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState (...UseCase, 메서드 하나씩)
-│   │   ├── port/in/command/    SpeakQuickChat, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState (...Command)
-│   │   ├── port/in/query/      FindCurrentUserVoiceChannel (...Query)
-│   │   ├── port/in/dto/        VoiceChannelDto
-│   │   ├── port/out/           VoiceStatePort, SpeechPlayerPort, BotVoiceStatePort, UserVoicePort, TextToSpeechPort
+│   │   ├── exception/          AuthorNotInVoiceChannel, VoiceChannelInUse, BotCannotJoinVoiceChannel, SpeechQueueFull, UnplayableAudio 예외
+│   │   ├── port/in/            SpeakQuickChat, FindCurrentUserVoiceChannel, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState, GetUserSettings, GetVoiceChoices, ChangeVoice (...UseCase, 메서드 하나씩)
+│   │   ├── port/in/command/    SpeakQuickChat, LeaveEmptyVoiceChannel, SyncBotVoiceState, ClearBotVoiceState, ChangeVoice (...Command)
+│   │   ├── port/in/query/      FindCurrentUserVoiceChannel, GetUserSettings (...Query)
+│   │   ├── port/in/dto/        VoiceChannelDto, UserSettingsDto
+│   │   ├── port/out/           VoiceStatePort, SpeechPlayerPort, BotVoiceStatePort, UserSettingsPort, VoiceChoicesPort, TextToSpeechPort
 │   │   └── service/            입력 포트마다 하나 (SpeakQuickChatService 등)
 │   └── adapter/
 │       ├── in/web/             quick chat REST 컨트롤러와 웹 매퍼, 공개 오류 코드로 바꾸는 표
-│       ├── in/discord/         음성 채널 입·퇴장 소식, 봇이 디스코드 서버에서 나간 소식
+│       ├── in/discord/         /목소리 슬래시 명령, 음성 채널 입·퇴장 소식, 봇이 디스코드 서버에서 나간 소식
 │       ├── out/discord/        JDA + LavaPlayer 로 채널 찾기, 들어가기·재생·나가기
 │       ├── out/memory/         봇 음성 상태 저장소 (메모리)
-│       ├── out/settings/       settings 에 사용자가 고른 목소리 묻기
-│       └── out/synthesis/      synthesis 서비스에 음성 만들어 달라고 하기 (HTTP)
-├── settings/
-│   ├── domain/                 UserSettings (사용자 설정, 애그리거트), SettingsErrorCode, UnknownVoiceException
-│   │   └── vo/                 VoiceChoice, VoiceChoices (고를 수 있는 목소리와 기본 목소리)
-│   ├── application/
-│   │   ├── port/in/            GetUserSettings (speech 도 부름), GetVoiceChoices, ChangeVoice (...UseCase)
-│   │   ├── port/in/command/    ChangeVoice (...Command)
-│   │   ├── port/in/query/      GetUserSettings (...Query)
-│   │   ├── port/in/dto/        UserSettingsDto
-│   │   ├── port/out/           UserSettingsPort, VoiceChoicesPort
-│   │   └── service/            입력 포트마다 하나
-│   └── adapter/
-│       ├── in/discord/         /목소리 슬래시 명령
 │       ├── out/persistence/    사용자 설정 저장소 (JPA 엔티티 + 매퍼)
-│       └── out/synthesis/      synthesis 서비스에 목소리 목록 묻기 (HTTP)
+│       └── out/synthesis/      synthesis 서비스에 목소리 목록 묻기, 음성 만들어 달라고 하기 (HTTP)
 ├── identity/
 │   ├── domain/                 Pairing, Device (엔티티), IdentityErrorCode, InvalidPairingCodeException
 │   │   └── vo/                 PairingCode, DeviceToken, DeviceId, DeviceName (값 객체)
@@ -131,7 +116,7 @@ apps/bot-server/src/main/java/io/github/phs314/quicktts/bot/
 │       └── out/config/         허용 목록을 쓸지 설정 값 (GuildAllowlistProperties)
 ├── shared/                     공유 커널
 │   ├── domain/                 예외 공통 부모 BusinessException, ErrorCode, ErrorKind, SharedErrorCode, InvalidDomainValueException
-│   │   └── vo/                 DiscordUserId, GuildId, VoiceId
+│   │   └── vo/                 DiscordUserId, GuildId
 │   ├── application/port/out/   AuditPort, AuditEvent (모든 컨텍스트가 함께 쓰는 감사 기록 포트)
 │   └── adapter/                웹·디스코드 공통 예외 처리, 슬래시 명령 묶음, 보낸 곳 IP 를 MDC 에 싣는 필터, 감사 로그 어댑터(out/audit)
 └── config/                     디스코드 토큰, ShardManager(디스코드 연결), 시계, 디스코드 리스너와 슬래시 명령 등록, 웹 보안 규칙, API 문서(OpenAPI) 머리말, 디스코드 연결 상태 확인, synthesis 서비스 HTTP 클라이언트
@@ -161,7 +146,7 @@ apps/synthesis-service/src/main/java/io/github/phs314/quicktts/synthesis/
 `ArchitectureTest`(ArchUnit)가 빌드 때마다 다음 의존 규칙을 확인합니다. ArchUnit 은 무엇이 무엇을 알아도 되는지만 봅니다.
 
 - 각 컨텍스트의 `domain` 은 자바 표준 라이브러리와 도메인만 쓰고, `application` 은 스프링 중 `@Service`, `@Transactional` 만 씁니다. `domain` 과 `application` 은 어떤 어댑터 폴더도 모르고, 어댑터끼리도 서로 모릅니다. 클라이언트와 나누는 `libs/api-contract` 는 웹 어댑터와 `config` 만 씁니다.
-- 컨텍스트끼리는 컨텍스트 지도(`ArchitectureTest.CONTEXT_MAP`)에 적힌 대로만, 상대의 공개 입구(`application.port.in`)로만 부릅니다. 부르는 자리는 서비스의 출력 포트를 구현한 `adapter/out/<상대>` 하나이고, 인바운드 어댑터와 서비스, 도메인은 다른 컨텍스트를 모릅니다. 다른 컨텍스트에 알리기만 하면 될 때는 보내는 쪽이 `...EventPort` 로 공개 이벤트(`application/port/in/event`)를 내고, 받는 쪽 `adapter/in/event` 리스너가 받아 자기 유스케이스를 부릅니다. 지금은 `speech` 가 `settings`(읽을 목소리)를 부릅니다. synthesis 서비스는 다른 서비스라서 `speech` 와 `settings` 의 `adapter/out/synthesis` 가 그 웹 API 약속(`libs/synthesis-contract`)으로만 부릅니다. 상대가 돌려주는 것은 `...Dto` 이고 받는 쪽 어댑터가 자기 값 객체로 바꿉니다. `identity`, `guild` 는 다른 컨텍스트와 서로 모르고, `shared` 는 어느 컨텍스트도 모릅니다.
+- 컨텍스트끼리는 컨텍스트 지도(`ArchitectureTest.CONTEXT_MAP`)에 적힌 대로만, 상대의 공개 입구(`application.port.in`)로만 부릅니다. 부르는 자리는 서비스의 출력 포트를 구현한 `adapter/out/<상대>` 하나이고, 인바운드 어댑터와 서비스, 도메인은 다른 컨텍스트를 모릅니다. 다른 컨텍스트에 알리기만 하면 될 때는 보내는 쪽이 `...EventPort` 로 공개 이벤트(`application/port/in/event`)를 내고, 받는 쪽 `adapter/in/event` 리스너가 받아 자기 유스케이스를 부릅니다. 지금은 봇 서버 안에서 서로 부르는 컨텍스트가 없습니다. synthesis 서비스는 다른 서비스라서 `speech` 의 `adapter/out/synthesis` 가 그 웹 API 약속(`libs/synthesis-contract`)으로만 부릅니다. 상대가 돌려주는 것은 `...Dto` 이고 받는 쪽 어댑터가 자기 값 객체로 바꿉니다. `shared` 는 어느 컨텍스트도 모릅니다.
 - 인바운드 어댑터는 입력 포트로만 애플리케이션을 부르고, 애그리거트(`Device`, `Pairing`, `BotVoiceState`, `UserSettings`)를 직접 쓰지 않고 입력 포트가 돌려주는 `...Dto` 로만 봅니다.
 - 서비스는 다른 서비스의 입력 포트(`...UseCase`)를 쓰지 않고 출력 포트와 도메인만 씁니다.
 - 유스케이스 여러 개가 함께 쓰는 절차(인가 등)는 `application/support` 에 둡니다. 서비스와 support 만 쓰고, 입력 포트가 아니며, 트랜잭션을 열지 않습니다. 업무 규칙이면 support 가 아니라 도메인에 둡니다.

@@ -13,17 +13,20 @@ import io.github.phs314.quicktts.bot.speech.application.port.in.dto.VoiceChannel
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeBotVoiceStatePort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeSpeechPlayerPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeTextToSpeechPort;
-import io.github.phs314.quicktts.bot.speech.application.port.out.FakeUserVoicePort;
+import io.github.phs314.quicktts.bot.speech.application.port.out.FakeUserSettingsPort;
+import io.github.phs314.quicktts.bot.speech.application.port.out.FakeVoiceChoicesPort;
 import io.github.phs314.quicktts.bot.speech.application.port.out.FakeVoiceStatePort;
 import io.github.phs314.quicktts.bot.speech.domain.BotVoiceState;
+import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
+import io.github.phs314.quicktts.bot.speech.domain.UserSettings;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.ChannelId;
 import io.github.phs314.quicktts.bot.speech.domain.vo.QuickChatMessage;
 import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceChannel;
+import io.github.phs314.quicktts.bot.shared.domain.BusinessException;
 import io.github.phs314.quicktts.bot.shared.domain.InvalidDomainValueException;
 import io.github.phs314.quicktts.bot.shared.domain.vo.DiscordUserId;
 import io.github.phs314.quicktts.bot.shared.domain.vo.GuildId;
-import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -42,14 +45,15 @@ class SpeakQuickChatServiceTest {
     private final FakeVoiceStatePort discord = new FakeVoiceStatePort();
     private final FakeSpeechPlayerPort player = new FakeSpeechPlayerPort();
     private final FakeBotVoiceStatePort states = new FakeBotVoiceStatePort();
-    private final FakeUserVoicePort voices = new FakeUserVoicePort();
+    private final FakeUserSettingsPort settings = new FakeUserSettingsPort();
+    private final FakeVoiceChoicesPort voices = new FakeVoiceChoicesPort();
     private final FakeTextToSpeechPort tts = new FakeTextToSpeechPort();
     private final SpeakQuickChatService service =
-            new SpeakQuickChatService(discord, tts, player, states, voices);
+            new SpeakQuickChatService(discord, tts, player, states, settings, voices);
 
     @Test
     void 보낸_사람이_있는_음성_채널에_들어가서_그_사람이_고른_목소리로_읽어_준다() {
-        voices.choose(AUTHOR, new VoiceId("fake:injoon"));
+        settings.save(new UserSettings(AUTHOR, FakeVoiceChoicesPort.INJOON.id()));
         discord.enter(AUTHOR, GENERAL);
 
         speak(AUTHOR, "안녕");
@@ -149,7 +153,7 @@ class SpeakQuickChatServiceTest {
             public void speak(VoiceChannel channel, Audio audio) {
                 throw new BotCannotJoinVoiceChannelException(channel, null);
             }
-        }, states, voices);
+        }, states, settings, voices);
 
         assertThatThrownBy(() -> failingToJoin.speak(command(AUTHOR, "안녕")))
                 .isInstanceOf(BotCannotJoinVoiceChannelException.class);
@@ -202,7 +206,7 @@ class SpeakQuickChatServiceTest {
         };
         refilledAfterFirstCheck.enter(AUTHOR, GENERAL);
 
-        new SpeakQuickChatService(refilledAfterFirstCheck, tts, player, states, voices).speak(command(AUTHOR, "안녕"));
+        new SpeakQuickChatService(refilledAfterFirstCheck, tts, player, states, settings, voices).speak(command(AUTHOR, "안녕"));
 
         assertThat(player.actions()).endsWith("join:2", "play:fake:sunhi:안녕");
         assertThat(states.channelOf(GUILD)).contains(GENERAL.channel());
@@ -214,6 +218,21 @@ class SpeakQuickChatServiceTest {
         player.unplayable(true);
 
         assertThatThrownBy(() -> speak(AUTHOR, "안녕")).isInstanceOf(UnplayableAudioException.class);
+        assertThat(player.actions()).isEmpty();
+        assertThat(states.channelOf(GUILD)).isEmpty();
+    }
+
+    @Test
+    void 목소리_목록을_받지_못하면_채널에_들어가지_않고_실패한다() {
+        discord.enter(AUTHOR, GENERAL);
+        BusinessException unavailable = new BusinessException(
+                SpeechErrorCode.VOICE_CHOICES_UNAVAILABLE, "목소리 목록을 받지 못했습니다.") {
+        };
+        SpeakQuickChatService withoutVoices = new SpeakQuickChatService(discord, tts, player, states, settings, () -> {
+            throw unavailable;
+        });
+
+        assertThatThrownBy(() -> withoutVoices.speak(command(AUTHOR, "안녕"))).isSameAs(unavailable);
         assertThat(player.actions()).isEmpty();
         assertThat(states.channelOf(GUILD)).isEmpty();
     }
@@ -236,7 +255,7 @@ class SpeakQuickChatServiceTest {
         return new SpeakQuickChatService(discord, (text, voiceId) -> {
             meanwhile.run();
             return tts.synthesize(text, voiceId);
-        }, player, states, voices);
+        }, player, states, settings, voices);
     }
 
     private void speak(DiscordUserId author, String message) {

@@ -11,7 +11,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 import io.github.phs314.quicktts.bot.speech.domain.vo.Audio;
 import io.github.phs314.quicktts.bot.speech.domain.vo.SpokenText;
-import io.github.phs314.quicktts.bot.shared.domain.vo.VoiceId;
+import io.github.phs314.quicktts.bot.speech.domain.vo.VoiceId;
 import io.github.phs314.quicktts.synthesis.contract.SynthesisApi;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;

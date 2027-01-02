@@ -5,7 +5,7 @@ import io.github.phs314.quicktts.bot.speech.domain.SpeechErrorCode;
 
 public class SynthesisServiceUnavailableException extends BusinessException {
 
-    public SynthesisServiceUnavailableException(String message, Throwable cause) {
-        super(SpeechErrorCode.SPEECH_SYNTHESIS_FAILED, message, cause);
+    public SynthesisServiceUnavailableException(SpeechErrorCode code, String message, Throwable cause) {
+        super(code, message, cause);
     }
 }
