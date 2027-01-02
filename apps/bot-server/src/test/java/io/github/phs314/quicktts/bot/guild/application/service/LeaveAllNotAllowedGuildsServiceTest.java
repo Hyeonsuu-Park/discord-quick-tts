@@ -92,6 +92,24 @@ class LeaveAllNotAllowedGuildsServiceTest {
     }
 
     @Test
+    void 확인하는_사이에_처음_채워져도_봇_주인이_모두_뺀_것으로_보고_나가지_않는다() {
+        FakeAllowedGuildPort seededWhileChecking = new FakeAllowedGuildPort() {
+            @Override
+            public List<AllowedGuild> findAll() {
+                List<AllowedGuild> before = super.findAll();
+                saveAll(List.of(AllowedGuild.allow(MINE, NOW), AllowedGuild.allow(STRANGER, NOW)));
+                seed.markSeeded(NOW);
+                return before;
+            }
+        };
+
+        new LeaveAllNotAllowedGuildsService(seededWhileChecking, seed, joinedGuilds, setting,
+                new GuildLeaver(joinedGuilds, audit)).leaveAllNotAllowed();
+
+        assertThat(joinedGuilds.left()).isEmpty();
+    }
+
+    @Test
     void 허용_목록이_꺼져_있으면_어디든_남는다() {
         setting.setEnabled(false);
         allowedGuilds.saveIfAbsent(AllowedGuild.allow(MINE, NOW));

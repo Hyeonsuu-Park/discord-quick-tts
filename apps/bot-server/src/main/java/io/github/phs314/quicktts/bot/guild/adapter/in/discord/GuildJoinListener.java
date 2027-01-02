@@ -30,8 +30,10 @@ public class GuildJoinListener extends ListenerAdapter {
         leaveAllNotAllowedGuildsUseCase.leaveAllNotAllowed();
     }
 
+    /** 새로 설치한 봇이 처음 초대된 디스코드 서버에서 나가지 않게 먼저 채운다. */
     @Override
     public void onGuildJoin(GuildJoinEvent event) {
+        seedAllowlistUseCase.seedIfNeeded();
         GuildId guildId = new GuildId(event.getGuild().getIdLong());
         leaveNotAllowedGuildUseCase.leaveIfNotAllowed(new LeaveNotAllowedGuildCommand(guildId));
     }

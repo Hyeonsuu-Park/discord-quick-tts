@@ -28,8 +28,10 @@ public class LeaveAllNotAllowedGuildsService implements LeaveAllNotAllowedGuilds
     public void leaveAllNotAllowed() {
         // 들어가 있는 서버를 먼저 본다. 허용 목록을 먼저 읽으면, 그 사이에 허용하고 초대한 서버를 허용되지 않은 곳으로 잘못 본다.
         List<GuildId> joined = joinedGuildPort.joinedGuilds();
+        // 채웠는지를 목록보다 먼저 본다. 나중에 보면, 그 사이에 처음 채운 것을 봇 주인이 모두 뺀 것으로 잘못 보고 모든 서버에서 나간다.
+        boolean seeded = allowlistSeedPort.isSeeded();
         GuildAllowlist allowlist = currentAllowlist();
-        if (allowlist.needsSeeding(allowlistSeedPort.isSeeded())) {
+        if (allowlist.needsSeeding(seeded)) {
             return;
         }
         allowlist.notAllowed(joined).forEach(guildLeaver::leaveNotAllowed);
